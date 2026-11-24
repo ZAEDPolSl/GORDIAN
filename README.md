@@ -2,89 +2,215 @@
   <img src="docs/assets/GORDIAN_Vertical_Logo_Full_Color.png" alt="GORDIAN logo" width="360">
 </p>
 
-# GORDIAN Scoring
+# GORDIAN
 
-GORDIAN is a command-line tool for validating, annotating, and scoring genomic variant data at the gene level. It is intended to be run from a terminal.
+GORDIAN is a computational method for the quantitative interpretation of genetic variation at the gene level. It integrates genotype information, allele depth, population allele frequencies, and variant annotations to generate a sample-by-gene matrix of scores.
 
-GORDIAN provides four command-line interfaces:
+The resulting scores provide a numerical representation of genetic variation that can be used in downstream statistical analyses and machine learning.
 
-| Command | Purpose |
+A detailed description of the GORDIAN methodology, its implementation, and validation is provided in [PUBLICATION REFERENCE]. If you use GORDIAN in your research, please cite this publication (see [Citation](#citation)).
+
+GORDIAN is distributed as a Python package (`gordian-scoring`) and can be run directly from the command line. No Python programming experience is required.
+
+The package provides four commands:
+
+| Command | Description |
 | --- | --- |
-| `gordian-validate` | Checks whether an input file contains the required columns and whether their values use the expected formats. |
-| `gordian-annotate` | Adds CADD PHRED scores, AlphaMissense scores, gnomAD allele frequencies, and low-complexity-region annotations required for scoring. |
-| `gordian-score` | Computes gene-level scores from an annotated variant file. |
-| `gordian-resources` | Downloads, prepares, validates, and configures the external resources used for annotation and scoring. |
+| `gordian-resources` | Downloads and prepares external reference resources. |
+| `gordian-validate` | Checks the structure and format of input data. |
+| `gordian-annotate` | Adds annotations required for GORDIAN scoring. |
+| `gordian-score` | Computes gene-level scores for individual samples. |
 
 ## Requirements
 
-- Python 3.10 or later
-- A command-line terminal
-- Sufficient disk space for the external annotation resources
+- Linux operating system.
+- Python 3.10 or later.
+- Internet connection for downloading the package and reference resources.
+- Sufficient disk space for the external reference resources (see [Reference resources](#reference-resources)).
 
-GORDIAN is a command-line application. The Python API is not intended as a stable public interface.
+GORDIAN has been developed and tested on Linux. Compatibility with Windows and macOS has not yet been verified.
 
 ## Installation
 
-Using a dedicated Python environment is recommended to avoid dependency conflicts. If required, create one with Python's built-in `venv` module before installing GORDIAN.
+### 1. Check your Python installation
 
-### From PyPI, recommended
+Open a terminal and run:
+
+```bash
+python3 --version
+```
+
+Make sure that Python 3.10 or later is installed.
+
+### 2. Create a Python environment (recommended)
+
+A separate Python environment keeps GORDIAN and its dependencies isolated from other Python packages installed on your system.
+
+Create and activate a new environment:
+
+```bash
+python3 -m venv gordian-env
+source gordian-env/bin/activate
+```
+
+Once activated, `(gordian-env)` should appear at the beginning of your terminal prompt.
+
+The environment only needs to be created once. When opening a new terminal, activate the existing environment before running GORDIAN:
+
+```bash
+source gordian-env/bin/activate
+```
+
+### 3. Install GORDIAN
+
+With the environment activated, run:
 
 ```bash
 python -m pip install --upgrade pip
-
 python -m pip install gordian-scoring
 ```
 
-### Directly from GitHub
+The required Python dependencies will be installed automatically.
 
-```console
-python -m pip install git+https://github.com/OWNER/REPOSITORY.git
-```
+### 4. Verify the installation
 
-### Verify the installation
-
-Run the following commands. Each command should display its help page without an error:
+Run:
 
 ```bash
-gordian-validate --help
-
-gordian-annotate --help
-
 gordian-score --help
-
-gordian-resources --help
-
-gordian-resources install --help
 ```
+
+If the installation was successful, the command should display a list of available arguments and options.
+
+Before running your first analysis, follow the instructions in the [Reference resources](#reference-resources) section.
+
+## Reference resources
+
+GORDIAN uses external reference resources for variant annotation and gene-level scoring. Due to their size, these files are not included in the Python package and need to be prepared separately before the first analysis.
+
+The following resources are used by GORDIAN:
+
+| Resource | Purpose |
+| --- | --- |
+| CADD | Variant deleteriousness scores |
+| AlphaMissense | Missense variant pathogenicity scores |
+| gnomAD | Population allele frequencies |
+| LCR | Identification of variants located in low-complexity regions |
+| Ensembl | Gene and exon statistics used for gene-level scoring |
+
+The supported annotation resources are based on the GRCh38 human reference genome.
+
+### 1. Download and prepare the resources
+
+GORDIAN provides a dedicated command for downloading and preparing external resources. CADD, AlphaMissense, and gnomAD can be installed automatically.
+
+First, choose a directory where the reference files will be stored. Make sure that the selected disk has sufficient free space.
+
+Run:
+
+```bash
+gordian-resources install --dest /path/to/gordian-resources --resources alphamissense cadd gnomad
+```
+
+Replace `/path/to/gordian-resources` with the location where you want to store the reference files.
+
+**Storage requirements:** The reference files are large. The compressed CADD file alone requires approximately 81 GB of disk space. Additional space is needed for gnomAD files and their processing. Downloading and preparing all resources may take a considerable amount of time, depending on your internet connection and hardware.
+
+By default, gnomAD resources are prepared for chromosomes 1–22. Individual resources or selected chromosomes can also be installed separately. See the [reference resources guide](docs/resources.md) for more details.
+
+The LCR and Ensembl files are provided separately by the GORDIAN project:
+
+- LCR: [DOWNLOAD LINK]
+- Ensembl: [DOWNLOAD LINK]
+
+Place the downloaded files in the corresponding subdirectories:
+
+```text
+gordian-resources/
+├── alphamissense/
+├── cadd/
+├── gnomad/
+├── lcr/
+│   └── repeatmasker_interval_trees.pkl
+└── ensembl/
+    └── ensembl_genes_exons_stats_23-02-2025.txt
+```
+
+### 2. Verify the resources
+
+Once all resources have been prepared, check their availability and validity:
+
+```bash
+gordian-resources check --dest /path/to/gordian-resources --resources alphamissense cadd gnomad lcr ensembl
+```
+
+### 3. Generate resource configuration
+
+Run:
+
+```bash
+gordian-resources write-config --dest /path/to/gordian-resources
+```
+
+This command displays a configuration block containing the paths to the reference files. Copy this block into the `resources` section of your GORDIAN configuration file.
+
+The reference resources only need to be prepared once and can be reused in subsequent analyses.
+
+For manual installation, individual resource downloads, supported file formats, and troubleshooting, see the [reference resources guide](docs/resources.md).
 
 ## Input data
 
-The input must be a delimited text file, such as TXT, CSV, or TSV, derived from VCF data. Each row must describe one variant observed in one sample.
+GORDIAN accepts genomic variant data in a tabular text format (TXT, TSV, or CSV), typically generated from annotated VCF files. Each row must represent a variant observed in a single sample.
 
-Validation and annotation require the following fields:
+The input data should contain the following information:
 
-- chromosome
-- genomic position
-- reference allele
-- alternate allele
+| Field | Description | Example |
+| --- | --- | --- |
+| Sample ID | Unique sample identifier | Sample_01 |
+| Gene ID | Gene identifier | ENSG00000141510 |
+| Chromosome | Chromosome containing the variant | 17 |
+| Position | Genomic position | 7675088 |
+| Reference allele | Reference allele at the variant position | G |
+| Alternate allele | Alternate allele | A |
+| Variant ID | Variant identifier | rs123456 |
+| Genotype (GT) | Sample genotype | 0/1 |
+| Allele depth (AD) | Read counts supporting individual alleles | 24,18 |
+| VEP impact | Predicted impact of the variant | MODERATE |
 
-Scoring additionally requires all fields mapped under `required_columns` in the configuration file.
+Additional annotations used for scoring include:
 
-Column names in the input file do not need to match GORDIAN's internal field names. The configuration file maps each required GORDIAN field to the corresponding input column.
+- CADD Phred scores.
+- AlphaMissense scores.
+- Population allele frequencies from gnomAD.
+- Low-complexity-region (LCR) annotations.
 
-### Important value formats
+If these annotations are not available in your input data, they can be added using `gordian-annotate`.
 
-- Allele frequencies must be numeric values from 0 to 1.
-- Allele depth values must contain one comma-separated value per allele, for example `34,0,12`.
-- A period (`.`) commonly represents a missing value.
-- Malformed values such as `.,.,.,10,` are not equivalent to ordinary missing values. GORDIAN may remove affected entries if they are not corrected before scoring.
-- If the input contains multiallelic variants, configure `alt_index` using the allele-index column produced by the annotation tool, such as VEP.
+When using the reference resources provided for GORDIAN, genomic coordinates must correspond to the GRCh38 reference genome.
 
-## Configuration
+### Column names
 
-GORDIAN uses a YAML configuration file. The file defines the input-column mapping, resource locations, and optional scoring behavior.
+GORDIAN does not require specific column names. Instead, the correspondence between your input columns and the fields expected by GORDIAN is defined in a configuration file.
 
-The following example shows the minimum structure required for scoring:
+### Example data
+
+An example dataset and its corresponding configuration file are provided in this repository:
+
+- [Example input data](examples/example_raw_data.txt)
+- [Example configuration file](examples/example_raw_config.yaml)
+- [Example output files](examples/example_outputs/)
+
+We recommend running GORDIAN on the example dataset before analysing your own data.
+
+## Configuration file
+
+GORDIAN uses a YAML configuration file (`.yaml`) to identify the columns in your input data, locate the reference resources, and define scoring options.
+
+Download the [example configuration file](examples/example_raw_config.yaml) and save a copy for your analysis, for example as `config.yaml`. You can edit this file using any plain-text editor.
+
+### 1. Map your input columns
+
+The `required_columns` section tells GORDIAN which columns in your input file contain the information required for scoring.
 
 ```yaml
 required_columns:
@@ -102,271 +228,207 @@ required_columns:
   snp_in_lcr: "SNP_in_LCR"
   gnomad_af: "AF_fin"
   alpha_missense: "AlphaMissense_score"
-
-additional_columns:
-  custom_af: null
-  gene_func: null
-  alt_index: null
-
-resources:
-  cadd_file: "/path/to/gordian-resources/cadd/whole_genome_SNVs.tsv.gz"
-  gnomad_dir: "/path/to/gordian-resources/gnomad"
-  lcr_tree_file: "/path/to/gordian-resources/lcr/repeatmasker_interval_trees.pkl"
-  ensembl_file: "/path/to/gordian-resources/ensembl/ensembl_genes_exons_stats_23-02-2025.txt"
-  alphamissense_file: "/path/to/gordian-resources/alphamissense/AlphaMissense_hg38.tsv.gz"
 ```
 
-Replace the example column names with the actual names used in the input file. Replace `/path/to/gordian-resources` with the directory containing the external resources.
+The names on the left are GORDIAN field names and must not be changed. The values on the right must match the column names in your input file.
 
-If an annotation is not present in the input data, set its mapping to `null` and add it with `gordian-annotate` before scoring. Existing CADD, AlphaMissense, or gnomAD annotations may be used instead, but results can differ when their versions or preprocessing methods differ from the resources supported by GORDIAN.
-
-### Additional column mappings
-
-| Setting | Description |
-| --- | --- |
-| `custom_af` | Optional input column containing an alternative allele frequency from a selected reference population. Values must be between 0 and 1. |
-| `gene_func` | Functional-region column used when intronic variants are to be removed. |
-| `alt_index` | Alternate-allele index for multiallelic loci, typically produced by VEP. |
-
-For example, to use the `AF_HD` input column as the custom allele frequency:
+For example, if your sample identifiers are stored in a column named `Patient_ID`, change:
 
 ```yaml
-additional_columns:
-  custom_af: "AF_HD"
+sample_id: "Sample"
 ```
 
-## External resources
+to:
 
-Large annotation resources are not distributed with the Python package. Their paths must be declared in the configuration file. 
+```yaml
+sample_id: "Patient_ID"
+```
 
-GORDIAN requires:
+If an annotation is missing from your input data and you intend to add it using `gordian-annotate`, set its value to `null`. For example:
 
-| Resource | Required form |
-| --- | --- |
-| CADD SNV | bgzip-compressed, tabix-indexed SNV file, for example `whole_genome_SNVs.tsv.gz` and `whole_genome_SNVs.tsv.gz.tbi` |
-| AlphaMissense | bgzip-compressed, tabix-indexed file, for example `AlphaMissense_hg38.tsv.gz` with a `.tbi` or `.csi` index |
-| gnomAD | Directory containing chromosome-specific GORDIAN-compatible TSV files such as `gnomad.exomes.v4.1.sites.chr1.tsv` |
-| LCR | Pickled interval-tree file, for example `repeatmasker_interval_trees.pkl` |
-| Ensembl | Gene and exon statistics file used during scoring, for example `ensembl_genes_exons_stats_23-02-2025.txt` |
+```yaml
+cadd_score: null
+```
 
-### Automatic installation
+### 2. Set the reference resource paths
 
-AlphaMissense, CADD SNV, and gnomAD exome allele-frequency data can be installed automatically:
+The `resources` section defines the locations of the external reference files.
+
+If you prepared the resources using `gordian-resources`, run:
 
 ```bash
-gordian-resources install --dest /path/to/gordian-resources --resources alphamissense cadd gnomad
-
-gordian-resources check --dest /path/to/gordian-resources --resources alphamissense cadd gnomad
-
 gordian-resources write-config --dest /path/to/gordian-resources
 ```
 
-The installer downloads the selected files, verifies checksums when available, validates tabix indexes, and prepares compact TSV files when required. The `write-config` command prints a YAML block containing the installed resource paths.
+Replace the existing `resources` section in your configuration file with the generated YAML block.
 
-For gnomAD, GORDIAN downloads chromosome-specific v4.1 exome VCF files, extracts the required allele-frequency fields, validates the resulting TSV files, and removes the source VCF files after successful conversion. The prepared TSV files contain:
+### 3. Review optional settings
 
-`AF`, `AF_afr`, `AF_amr`, `AF_asj`, `AF_eas`, `AF_fin`, `AF_mid`, `AF_nfe`, `AF_remaining`, `AF_sas`, and `AF_grpmax`.
+GORDIAN provides additional settings for variant filtering, gene selection, allele frequencies, and score calculation.
 
-Resources may also be installed separately:
+For a standard GORDIAN analysis, we recommend keeping the default scoring parameters.
 
-```bash
-gordian-resources install --dest /path/to/gordian-resources --resources alphamissense
+A complete description of all configuration fields and available options can be found in the [configuration guide](docs/configuration.md).
 
-gordian-resources install --dest /path/to/gordian-resources --resources cadd
+### Editing YAML files
 
-gordian-resources install --dest /path/to/gordian-resources --resources gnomad
-```
+When editing the configuration file:
 
-By default, gnomAD installation processes chromosomes 1 through 22. Use `--chromosomes` to select a subset:
+- Preserve the original indentation and use spaces instead of tabs.
+- Make sure that column names match your input file exactly, including uppercase and lowercase letters.
+- Use `null` without quotation marks to indicate an unavailable or unused field.
+- Save the file with the `.yaml` extension.
 
-```bash
-gordian-resources install --dest /path/to/gordian-resources --resources gnomad --chromosomes 1
-
-gordian-resources install --dest /path/to/gordian-resources --resources gnomad --chromosomes 1-10
-
-gordian-resources install --dest /path/to/gordian-resources --resources gnomad --chromosomes 3,4,5
-```
-
-To retain the downloaded source VCF files after successful TSV generation, add `--keep-vcf-files`:
-
-```bash
-gordian-resources install --dest /path/to/gordian-resources --resources gnomad --keep-vcf-files
-```
-
-### Storage requirements
-
-Resource installation requires substantial storage capacity. The compressed CADD GRCh38 v1.7 SNV file is approximately 81 GB. Individual gnomAD chromosome VCF files can be several gigabytes. Ensure that the destination disk has sufficient free space for both source files and generated outputs before starting the installation.
-
-### Manual download fallback
-
-If automatic installation fails, download the source files manually and place them under the exact names and directory structure shown below:
-
-```text
-/path/to/gordian-resources/
-├── alphamissense/
-│   └── AlphaMissense_hg38.tsv.gz
-├── cadd/
-│   ├── whole_genome_SNVs.tsv.gz
-│   └── whole_genome_SNVs.tsv.gz.tbi
-├── gnomad/
-│   ├── gnomad.exomes.v4.1.sites.chr1.vcf.bgz
-│   ├── gnomad.exomes.v4.1.sites.chr1.vcf.bgz.tbi
-│   ├── gnomad.exomes.v4.1.sites.chr2.vcf.bgz
-│   ├── gnomad.exomes.v4.1.sites.chr2.vcf.bgz.tbi
-│   ├── ...
-│   ├── gnomad.exomes.v4.1.sites.chrX.vcf.bgz
-│   └── gnomad.exomes.v4.1.sites.chrX.vcf.bgz.tbi
-├── lcr/
-│   └── repeatmasker_interval_trees.pkl
-└── ensembl/
-    └── ensembl_genes_exons_stats_23-02-2025.txt
-```
-
-Official source files:
-
-- [AlphaMissense GRCh38](https://zenodo.org/records/8208688/files/AlphaMissense_hg38.tsv.gz?download=1)
-- [CADD GRCh38 v1.7 SNV file](https://kircherlab.bihealth.org/download/CADD/v1.7/GRCh38/whole_genome_SNVs.tsv.gz)
-- [CADD GRCh38 v1.7 tabix index](https://kircherlab.bihealth.org/download/CADD/v1.7/GRCh38/whole_genome_SNVs.tsv.gz.tbi)
-- [gnomAD exomes v4.1 chromosome 1 VCF](https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.chr1.vcf.bgz)
-- [gnomAD exomes v4.1 chromosome 1 tabix index](https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.chr1.vcf.bgz.tbi)
-
-For other gnomAD chromosomes, replace `chr1` in both URLs and filenames with the required chromosome, for example `chr2`, `chr22`. The LCR and Ensembl files are supplied separately by the GORDIAN project.
-
-After downloading the files, prepare and validate them:
-
-```bash
-gordian-resources prepare --dest /path/to/gordian-resources --resources alphamissense cadd
-
-gordian-resources prepare --dest /path/to/gordian-resources --resources gnomad
-
-gordian-resources prepare --dest /path/to/gordian-resources --resources lcr ensembl
-
-gordian-resources check --dest /path/to/gordian-resources --resources alphamissense cadd gnomad lcr ensembl
-
-gordian-resources write-config --dest /path/to/gordian-resources
-```
-
-For AlphaMissense, `prepare` validates the downloaded file and creates a tabix index if required. For CADD, it validates the compressed file and its downloaded index. For gnomAD, it converts manually downloaded VCF files into GORDIAN-compatible TSV files, validates them, and removes the source VCF files by default. For LCR and Ensembl, it validates the expected file formats.
-
-The `--keep-vcf-files` and `--chromosomes` options work with `prepare` in the same way as with `install`:
-
-```bash
-gordian-resources prepare --dest /path/to/gordian-resources --resources gnomad --keep-vcf-files
-
-gordian-resources prepare --dest /path/to/gordian-resources --resources gnomad --chromosomes 21,22
-```
+You can check your input data and column mappings using `gordian-validate` before proceeding with the analysis.
 
 ## Quick start
 
-The following workflow validates raw data, adds missing annotations, and computes gene-level scores. Use full paths if the input, configuration, or output directory is outside the current working directory.
+This example demonstrates how to run a GORDIAN analysis, from input validation to gene-level scoring.
 
-### 1. Validate the input
+Before starting, make sure that:
+
+- GORDIAN is installed and your Python environment is activated.
+- The required reference resources are available.
+- You have downloaded the [example input data](examples/example_raw_data.txt) and the [example configuration file](examples/example_raw_config.yaml).
+- The resource paths in the configuration file have been updated.
+
+Open a terminal and navigate to the directory containing the downloaded example files.
+
+### 1. Validate the input data
 
 ```bash
-gordian-validate -i example_raw_data.txt -c example_raw_config.yaml -o /path/to/output
+gordian-validate -i example_raw_data.txt -c example_raw_config.yaml -o results
 ```
 
-Review the generated report before proceeding. Validation warnings identify potential problems but do not all have the same severity. See [Interpreting validation results](#interpreting-validation-results).
+This command checks whether the input file contains the required information and whether the values are in the expected formats.
+
+Review the validation report before proceeding. Not all warnings require manual correction. See the [validation guide](docs/validation.md) for information on how to interpret the reported issues.
 
 ### 2. Add missing annotations
 
-Select the annotation flags corresponding to fields that are missing from the input. The following example adds CADD, AlphaMissense, and low-complexity-region annotations:
-
 ```bash
-gordian-annotate -i example_raw_data.txt -c example_raw_config.yaml --lcr --cadd --alphamissense -o /path/to/output
+gordian-annotate -i example_raw_data.txt -c example_raw_config.yaml --lcr --cadd --alphamissense -o results
 ```
 
-If annotation is slow, inspect the available parallel-processing option with:
+This command adds low-complexity-region annotations, CADD scores, and AlphaMissense scores to the example dataset.
+
+Select the annotation flags according to the annotations missing from your own data:
+
+| Flag | Annotation |
+| --- | --- |
+| `--lcr` | Low-complexity regions |
+| `--cadd` | CADD scores |
+| `--alphamissense` | AlphaMissense scores |
+
+If your input data already contain all the required annotations, you can skip this step.
+
+Annotation can be computationally intensive. To see the available options, including parallel processing, run:
 
 ```bash
 gordian-annotate --help
 ```
 
-Then set `--threads` to a value appropriate for the available hardware.
+### 3. Update the configuration file
 
-### 3. Compute gene scores
+Before running the scoring command, update the `required_columns` section to include the newly generated columns.
 
-Use the annotated file created in the preceding step:
+| Annotation flag | Configuration field | Generated column |
+| --- | --- | --- |
+| `--cadd` | `cadd_score` | `CADD` |
+| `--alphamissense` | `alpha_missense` | `AlphaMissense_score` |
+| `--lcr` | `snp_in_lcr` | `SNP_in_LCR` |
+| `--gnomad` | `gnomad_af` | Population-specific allele frequency column (e.g. `AF_fin`) |
 
-```bash
-gordian-score -i /path/to/output/example_raw_data_annotated.txt -c example_raw_config.yaml -o /path/to/output
-```
-
-The scoring command produces one principal output which name is derived from the input filename:
-
-| Output suffix | Contents |
-| --- | --- |
-| `_gordian_scoring.txt` | Sample-by-gene matrix of GORDIAN gene scores |
-
-Log files are written to the `logs` subdirectory within the selected output directory.
-
-## Interpreting validation results
-
-The validator reports both critical data-format problems and non-critical warnings. Each result should be interpreted in the context of the affected field.
-
-For example:
-
-```text
-Variant IDs (field 'variant_id'): [!] Detected identifiers not following rsID
-format. Some variants may be incorrectly assigned. Example: row 2; ID value "."
-```
-
-In this case, `.` indicates a missing variant identifier rather than a malformed rsID. The scoring module attempts to handle ordinary missing values, so no manual correction is normally required. Nevertheless, correcting missing identifiers before scoring can improve confidence in variant assignment.
-
-Warnings caused by malformed structured values require more attention. An allele-depth value such as `.,.,.,10,` does not provide a valid depth for every allele. If it is not corrected, GORDIAN may remove the affected entry during scoring.
-
-Recommended validation procedure:
-
-1. Compare the input columns and representative values with the example data.
-2. Distinguish ordinary missing values from malformed or structurally incomplete values.
-3. Correct invalid genotype, allele-depth, coordinate, and allele-frequency values before scoring.
-4. Run `gordian-validate` again after making corrections.
-5. If an error remains, retain the validation report and log files when requesting support.
-
-## Advanced scoring options
-
-The following optional section controls methodological mappings, thresholds, and post-processing behavior:
+For example, after adding CADD, AlphaMissense, and LCR annotations, update the corresponding fields in your configuration file:
 
 ```yaml
-vep_mapping:
-  MODIFIER: 0
-  LOW: 1
-  MODERATE: 2
-  HIGH: 3
-
-cadd_thresholds:
-  low: 20
-  high: 30
-  scores: [1, 2, 3]
-
-alpha_missense_other_variants:
-  am_other_weight: 0.34
-
-options:
-  use_gene_length: true
-  discrete_genotype: false
-  remove_intronic: false
-  remove_pseudogenes: true
-  only_protein_coding: true
-  MAF_threshold: null
+cadd_score: "CADD"
+alpha_missense: "AlphaMissense_score"
+snp_in_lcr: "SNP_in_LCR"
 ```
 
-### Methodological parameters
+When using gnomAD annotations, select the allele frequency column appropriate for your study population.
 
-`vep_mapping`, `cadd_thresholds`, and `alpha_missense_other_variants` affect the contribution of annotations to the score. Although these values are configurable, changing their defaults is not recommended unless the modified scoring model is methodologically justified and independently validated. Results obtained with altered weights or thresholds may not be directly comparable with standard GORDIAN results.
+Make sure that all required column mappings match the annotated input file before proceeding to scoring.
 
-### Processing options
+If you skipped the annotation step and all required columns are already mapped correctly, no changes are needed.
 
-| Option | Meaning |
+
+### 4. Compute GORDIAN scores
+
+```bash
+gordian-score -i results/example_raw_data_annotated.txt -c example_raw_config.yaml -o results
+```
+
+If you skipped the annotation step, use your original input file instead.
+
+### 5. Explore the results
+
+The main output file is:
+
+`results/example_raw_data_annotated_gordian_scoring.txt`
+
+This file contains a sample-by-gene matrix, where each row represents a sample, each gene is represented by a column, and the corresponding values are GORDIAN scores.
+
+The matrix can be imported into statistical software or used as input for downstream data analysis and machine learning.
+
+Log files are available in the `logs/` subdirectory of the output directory.
+
+The expected results for this example are available in [example outputs](examples/example_outputs/).
+
+### Running GORDIAN on your own data
+
+To analyse your own dataset, repeat the workflow using your input file and an appropriately configured YAML file.
+
+The following arguments are used across the analysis commands:
+
+| Argument | Description |
 | --- | --- |
-| `use_gene_length` | Scales gene scores using gene length when set to `true`. |
-| `discrete_genotype` | Uses a discrete genotype representation, such as 0, 1, and 2, instead of the continuous representation when set to `true`. |
-| `remove_intronic` | Removes intronic variants when set to `true`. This requires a valid `gene_func` column mapping. |
-| `remove_pseudogenes` | Removes pseudogenes when set to `true`. |
-| `only_protein_coding` | Retains only protein-coding genes when set to `true`. |
-| `MAF_threshold` | Retains variants below the specified minor allele frequency. For example, `0.01` retains variants with MAF below 1%. Use `null` to disable this filter. |
+| `-i` | Path to the input data file |
+| `-c` | Path to the YAML configuration file |
+| `-o` | Path to the output directory |
 
-## Reproducibility considerations
+Absolute paths can be used if your files are located outside the current working directory.
 
-Annotation and scoring results depend on the versions and preprocessing of external resources. Record the GORDIAN version, configuration file, resource versions, selected gnomAD population frequency, and all non-default options used in each analysis. Do not compare results from different resource versions or modified scoring weights without accounting for these methodological differences.
+To display all available options for a command, add `--help`.
 
+## Documentation
+
+Additional information on data preparation, configuration, and running GORDIAN is available in the following guides:
+
+- [Reference resources](docs/resources.md) – supported resource versions, file formats, storage requirements, and manual installation.
+- [Input data](docs/input_data.md) – required fields, supported value formats, missing values, and multiallelic variants.
+- [Configuration](docs/configuration.md) – column mappings, optional settings, and scoring parameters.
+- [Validation](docs/validation.md) – interpretation of validation reports and common input data problems.
+- [Troubleshooting](docs/troubleshooting.md) – common installation and runtime issues.
+- [Examples](examples/README.md) – example input data, configuration, and expected results.
+
+## Reproducibility
+
+GORDIAN automatically records run metadata, including the package version and configuration used for the analysis. This information is stored in the `logs/` subdirectory of the output directory.
+
+To ensure reproducibility, retain the input data, configuration file, reference resource versions, and generated logs for each analysis.
+
+The installed GORDIAN version can also be checked using:
+
+```bash
+python -m pip show gordian-scoring
+```
+
+We recommend using the default scoring parameters unless changes are methodologically justified. Modifying annotation weights, scoring thresholds, or reference resource versions may affect the resulting scores and their comparability across analyses.
+
+When comparing samples or cohorts, use consistent annotation resources, population allele frequencies, and scoring settings.
+
+## Citation
+
+If you use GORDIAN in your research, please cite the following publication:
+
+[Full publication reference — to be added]
+
+**DOI:** [DOI — to be added]
+
+## License
+
+GORDIAN is distributed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+External reference resources are subject to their respective licenses and terms of use.
