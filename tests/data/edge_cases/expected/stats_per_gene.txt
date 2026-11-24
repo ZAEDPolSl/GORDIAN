@@ -1,0 +1,2 @@
+	gene_average_importance	gene_length_norm	local_entropy	n_observations
+TTN	0.29165653254547264	0.7190960669063275	0.8491802260281764	2

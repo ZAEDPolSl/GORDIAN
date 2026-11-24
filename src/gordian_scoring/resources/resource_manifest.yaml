@@ -1,0 +1,116 @@
+resources:
+  lcr:
+    name: "LCR interval trees"
+    version: "2025-06"
+    genome_build: "GRCh38"
+    filename: "repeatmasker_interval_trees.pkl"
+    checksum_type: "sha256"
+    checksum: "cba6977c10948308a37f8db7d7a61b7112e557a546b1a7f8472079dfa4012adc"
+    install_available: false
+    manual_download_note: "Download manually from the project-provided cloud folder and place in <dest>/lcr/."
+    citation_note: "RepeatMasker-derived low-complexity region interval trees."
+
+  ensembl:
+    name: "Ensembl gene/exon statistics"
+    version: "2025-02-23"
+    genome_build: "GRCh38"
+    filename: "ensembl_genes_exons_stats_23-02-2025.txt"
+    checksum_type: "sha256"
+    checksum: "f023cd84e71184a12eea9b3f3d3dbc5df401d0b7bff4b67b1f49058439241e92"
+    install_available: false
+    manual_download_note: "Download manually from the project-provided cloud folder and place in <dest>/ensembl/."
+    citation_note: "Precomputed Ensembl gene, exon, LCR, and entropy statistics."
+
+  gnomad:
+    name: "gnomAD exomes allele frequencies"
+    version: "v4.1"
+    genome_build: "GRCh38"
+    tsv_filename_template: "gnomad.exomes.v4.1.sites.{chrom}.tsv"
+    vcf_filename_template: "gnomad.exomes.v4.1.sites.{chrom}.vcf.bgz"
+    chromosomes:
+      - "chr1"
+      - "chr2"
+      - "chr3"
+      - "chr4"
+      - "chr5"
+      - "chr6"
+      - "chr7"
+      - "chr8"
+      - "chr9"
+      - "chr10"
+      - "chr11"
+      - "chr12"
+      - "chr13"
+      - "chr14"
+      - "chr15"
+      - "chr16"
+      - "chr17"
+      - "chr18"
+      - "chr19"
+      - "chr20"
+      - "chr21"
+      - "chr22"
+      - "chrX"
+    af_fields:
+      - "AF"
+      - "AF_afr"
+      - "AF_amr"
+      - "AF_asj"
+      - "AF_eas"
+      - "AF_fin"
+      - "AF_mid"
+      - "AF_nfe"
+      - "AF_remaining"
+      - "AF_sas"
+      - "AF_grpmax"
+    vcf_urls:
+      - "https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.{chrom}.vcf.bgz"
+      - "https://gnomad-public-us-east-1.s3.amazonaws.com/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.{chrom}.vcf.bgz"
+    index_urls:
+      - "https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.{chrom}.vcf.bgz.tbi"
+      - "https://gnomad-public-us-east-1.s3.amazonaws.com/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.{chrom}.vcf.bgz.tbi"
+    tabix_required: false
+    source_files_removed_after_tsv: true
+    license_note: "Check gnomAD data usage and citation requirements before use."
+    citation_note: "gnomAD v4.1 exome allele frequencies."
+
+  cadd:
+    name: "CADD SNV"
+    version: "v1.7"
+    genome_build: "GRCh38"
+    filename: "whole_genome_SNVs.tsv.gz"
+    checksum_type: "md5"
+    checksum: "88577a55f1cd519d44e0f415ba248eb9"
+    size: 81000000000
+    urls:
+      - "https://kircherlab.bihealth.org/download/CADD/v1.7/GRCh38/whole_genome_SNVs.tsv.gz"
+      - "https://krishna.gs.washington.edu/download/CADD/v1.7/GRCh38/whole_genome_SNVs.tsv.gz"
+    index_filename: "whole_genome_SNVs.tsv.gz.tbi"
+    index_checksum_type: "md5"
+    index_checksum: "347df8fac17ea374c4598f4f44c7ce8b"
+    index_urls:
+      - "https://kircherlab.bihealth.org/download/CADD/v1.7/GRCh38/whole_genome_SNVs.tsv.gz.tbi"
+      - "https://krishna.gs.washington.edu/download/CADD/v1.7/GRCh38/whole_genome_SNVs.tsv.gz.tbi"
+    tabix_required: true
+    can_create_tabix_index: false
+    license_note: "Check CADD academic/commercial usage terms before use."
+    citation_note: "CADD v1.7 precomputed GRCh38 whole-genome SNV scores."
+
+  alphamissense:
+    name: "AlphaMissense"
+    version: "v2023"
+    genome_build: "hg38"
+    filename: "AlphaMissense_hg38.tsv.gz"
+    checksum_type: "md5"
+    checksum: "9fd167735f16a1b87da6eb3e4c25fcb5"
+    size: 643000000
+    urls:
+      - "https://zenodo.org/records/8208688/files/AlphaMissense_hg38.tsv.gz?download=1"
+      - "https://storage.googleapis.com/dm_alphamissense/AlphaMissense_hg38.tsv.gz"
+    tabix_required: true
+    can_create_tabix_index: true
+    tabix_seq_col: 0
+    tabix_start_col: 1
+    tabix_end_col: 1
+    license_note: "Check AlphaMissense/Google DeepMind usage terms before use."
+    citation_note: "AlphaMissense pathogenicity predictions for all possible human missense variants."

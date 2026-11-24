@@ -1,0 +1,13 @@
+Chromosome	Start_Position	ID	Reference_Allele	Func.refGene	Gene_name	Variant_Classification	Ensembl_Gene_ID	Allele	Consequence	VEP.Impact	Sample	GT	AD	DP	GQ	Variant_Type	ALT_Index	CADD	CADD_raw	AlphaMissense_score	AlphaMissense_class	AF_nfe	AF_fin	SNP_in_LCR
+chr1	69270	rs201219564	A	exonic	OR4F5	Silent	ENSG00000186092	G	synonymous_variant	LOW	Sample1	1/1	0,5	5	15	SNP	1	1.194	0.028373			0.897797	0.888053	False
+chr1	69270	rs201219564	A	exonic	OR4F5	Silent	ENSG00000186092	G	synonymous_variant	LOW	Sample2	1/1	0,6	6	18	SNP	1	1.194	0.028373			0.897797	0.888053	False
+chr1	69511	rs2691305	A	exonic	OR4F5	Missense_Mutation	ENSG00000186092	G	missense_variant	MODERATE	Sample1	1/1	0,19	19	57	SNP	1	4.335	0.395063	0.0543	likely_benign	0.970654	0.989975	False
+chr1	69511	rs2691305	A	exonic	OR4F5	Missense_Mutation	ENSG00000186092	G	missense_variant	MODERATE	Sample2	1/1	0,20	20	60	SNP	1	4.335	0.395063	0.0543	likely_benign	0.970654	0.989975	False
+chr1	942451	rs6672356	T	exonic	SAMD11	Missense_Mutation	ENSG00000187634	C	missense_variant	MODERATE	Sample1	1/1	0,29	29	87	SNP	1	15.05	1.653115	0.0292	likely_benign	0.999916	1.0	False
+chr1	942451	rs6672356	T	exonic	SAMD11	Missense_Mutation	ENSG00000187634	C	missense_variant	MODERATE	Sample2	1/1	0,8	8	24	SNP	1	15.05	1.653115	0.0292	likely_benign	0.999916	1.0	False
+chr1	970892	rs28507236	A	exonic	PLEKHN1	Silent	ENSG00000187583	C	synonymous_variant	LOW	Sample1	0/1	15,20	35	99	SNP	1	7.863	0.753476			0.0808018	0.118886	False
+chr1	970892	rs28507236	A	exonic	PLEKHN1	Silent	ENSG00000187583	C	synonymous_variant	LOW	Sample2	0/1	7,10	17	99	SNP	1	7.863	0.753476			0.0808018	0.118886	False
+chr1	973858	rs3829740	G	exonic	PLEKHN1	Missense_Mutation	ENSG00000187583	C	missense_variant	MODERATE	Sample1	1/1	0,56	56	99	SNP	1	6.737	0.629825	0.0554	likely_benign	0.574805	0.568001	False
+chr1	973858	rs3829740	G	exonic	PLEKHN1	Missense_Mutation	ENSG00000187583	C	missense_variant	MODERATE	Sample2	0/1	9,17	26	99	SNP	1	6.737	0.629825	0.0554	likely_benign	0.574805	0.568001	False
+chr1	1014228	rs1921	G	exonic	ISG15	Missense_Mutation	ENSG00000187608	A	missense_variant	MODERATE	Sample1	0/1	16,17	33	99	SNP	1	1.184	0.026211	0.0873	likely_benign	0.396419	0.466524	False
+chr1	1014228	rs1921	G	exonic	ISG15	Missense_Mutation	ENSG00000187608	A	missense_variant	MODERATE	Sample2	1/1	0,28	28	83	SNP	1	1.184	0.026211	0.0873	likely_benign	0.396419	0.466524	False
