@@ -24,7 +24,7 @@ The package provides four commands:
 ## Requirements
 
 - Linux operating system.
-- Python 3.10 or later.
+- Python 3.11 or later.
 - Internet connection for downloading the package and reference resources.
 - Sufficient disk space for the external reference resources (see [Reference resources](#reference-resources)).
 
@@ -40,7 +40,7 @@ Open a terminal and run:
 python3 --version
 ```
 
-Make sure that Python 3.10 or later is installed.
+Make sure that Python 3.11 or later is installed.
 
 ### 2. Create a Python environment (recommended)
 

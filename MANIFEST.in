@@ -1,8 +1,9 @@
 include README.md
 include LICENSE
-include requirements.txt
-recursive-include docs/assets *.png
+
+recursive-include docs *.md *.png
 recursive-include examples *.md *.yaml *.txt
 recursive-include tests *.py *.yaml *.txt
-global-exclude *.py[cod]
-global-exclude __pycache__
+
+recursive-exclude * *.py[cod]
+prune **/__pycache__

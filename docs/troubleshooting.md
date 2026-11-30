@@ -34,7 +34,7 @@ gordian-score --help
 
 ### Incorrect Python version
 
-GORDIAN requires Python 3.10 or later.
+GORDIAN requires Python 3.11 or later.
 
 Check the Python version in your active environment:
 

@@ -1,22 +1,28 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "gordian-scoring"
 dynamic = ["version"]
-description = "Pre-release toolkit for GORDIAN scoring system from COMPASS project"
+description = "Gene-level scoring of genomic variants for downstream statistical analysis and machine learning"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Aleksandra Suwalska" }]
+
 classifiers = [
   "Development Status :: 3 - Alpha",
-  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Environment :: Console",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.11",
 ]
+
 dependencies = [
   "intervaltree>=3.1.0",
   "numpy>=1.26",
@@ -26,6 +32,23 @@ dependencies = [
   "scipy>=1.11.1",
   "tqdm>=4.66",
 ]
+
+keywords = [
+  "bioinformatics",
+  "genomics",
+  "genetic variation",
+  "gene scoring",
+  "variant annotation",
+  "genetic heterogeneity",
+  "rare diseases",
+  "gordian",
+]
+
+[project.urls]
+Homepage = "https://github.com/Aleksandra795/GORDIAN"
+Repository = "https://github.com/Aleksandra795/GORDIAN"
+Documentation = "https://github.com/Aleksandra795/GORDIAN#readme"
+Issues = "https://github.com/Aleksandra795/GORDIAN/issues"
 
 [project.scripts]
 gordian-score = "gordian_scoring.cli.gordian_score:main"
