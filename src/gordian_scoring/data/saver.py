@@ -1,11 +1,17 @@
 import os
-import pandas as pd
 import warnings
 
+import pandas as pd
 
-def save_dataframe(df: pd.DataFrame, input_filename: str, 
-                   dest: str = None, output_filename: str = None,
-                   prefix: str = None, index=False):
+
+def save_dataframe(
+    df: pd.DataFrame,
+    input_filename: str,
+    dest: str | None = None,
+    output_filename: str | None = None,
+    prefix: str | None = None,
+    index=False,
+):
     """Saves preprocessed/annotated data to file.
 
     Args:
@@ -13,24 +19,24 @@ def save_dataframe(df: pd.DataFrame, input_filename: str,
         input_filename (str): path to the input original file
         dest (str, optional): path to destination directory. Defaults to None.
         output_filename (str, optional): name for the output file. Defaults to None.
-    """    
-    
+    """
+
     # If filename is empty
     if not output_filename:
         base_filename, input_ext = os.path.splitext(os.path.basename(input_filename))
-        output_filename = base_filename + '_' + prefix + input_ext
-    
+        output_filename = base_filename + "_" + prefix + input_ext
+
     # Check if output_file has extension
     base_filename, ext = os.path.splitext(output_filename)
-    
+
     # If no extension, default is .txt
     if not ext:
-        ext = '.txt'
-        output_filename = output_filename+ext
-    
+        ext = ".txt"
+        output_filename = output_filename + ext
+
     # If extension, then should be .csv, .tsv or .txt
-    if ext not in ['.csv', '.tsv', '.txt']:
-        output_filename = output_filename+'.txt'
+    if ext not in [".csv", ".tsv", ".txt"]:
+        output_filename = output_filename + ".txt"
         warnings.warn("[!] File extension must be one of .csv, .tsv, or .txt !!! Changing to .txt")
 
     # Check if dest is defined and is directory
@@ -42,11 +48,11 @@ def save_dataframe(df: pd.DataFrame, input_filename: str,
         # If not defined, save file in the same folder as input_file
         input_dir = os.path.dirname(input_filename)
         file_path = os.path.join(input_dir, output_filename)
- 
-    # Save data 
-    if ext == '.csv':
+
+    # Save data
+    if ext == ".csv":
         df.to_csv(file_path, index=index)  # Save as CSV
-    elif ext == '.tsv':
-        df.to_csv(file_path, sep='\t', index=index)  # Save as TSV
+    elif ext == ".tsv":
+        df.to_csv(file_path, sep="\t", index=index)  # Save as TSV
     else:
-        df.to_csv(file_path, sep='\t', index=index)  # Save as TXT
+        df.to_csv(file_path, sep="\t", index=index)  # Save as TXT

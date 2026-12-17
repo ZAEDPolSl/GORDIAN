@@ -1,14 +1,14 @@
-import pysam
-import yaml
 import hashlib
 import pickle
 import shutil
 import urllib.request
-import pandas as pd
 from datetime import datetime
 from importlib.resources import files
 from pathlib import Path
 
+import pandas as pd
+import pysam
+import yaml
 
 MANIFEST_FILE = "resource_manifest.yaml"
 GNOMAD_AF_FIELDS = [
@@ -201,8 +201,7 @@ def _select_info_value(values: dict, field: str, index: int):
     return value
 
 
-def extract_gnomad_tsv_from_vcf(vcf_path: Path, tsv_path: Path, chrom: str,
-                                af_fields: list[str]):
+def extract_gnomad_tsv_from_vcf(vcf_path: Path, tsv_path: Path, chrom: str, af_fields: list[str]):
     """Extracts a compact GORDIAN-compatible GnomAD TSV from a bgzipped VCF."""
     vcf_path = Path(vcf_path)
     tsv_path = Path(tsv_path)
@@ -270,12 +269,13 @@ def validate_lcr_file(path: Path):
     try:
         with open(path, "rb") as f:
             lcr_tree = pickle.load(f)
-    except Exception:
+    except Exception:  # noqa: BLE001
+        # Treat unreadable LCR resources as invalid.
         return False
 
     if not isinstance(lcr_tree, dict) or not lcr_tree:
         return False
-    return all(str(chrom).lower().startswith("chr") for chrom in lcr_tree.keys())
+    return all(str(chrom).lower().startswith("chr") for chrom in lcr_tree)
 
 
 def validate_ensembl_file(path: Path):
@@ -286,7 +286,8 @@ def validate_ensembl_file(path: Path):
 
     try:
         ensembl_df = pd.read_csv(path, sep="\t", nrows=10)
-    except Exception:
+    except Exception:  # noqa: BLE001
+        # Treat unreadable Ensembl resources as invalid.
         return False
 
     return ENSEMBL_REQUIRED_COLUMNS.issubset(set(ensembl_df.columns))
@@ -295,10 +296,9 @@ def validate_ensembl_file(path: Path):
 class ResourceInstaller:
     """Installs and validates GORDIAN external resources."""
 
-    def __init__(self, dest: str, manifest: dict = None):
+    def __init__(self, dest: str, manifest: dict | None = None):
         self.dest = Path(dest).expanduser().resolve()
         self.manifest = manifest or load_resource_manifest()
-
 
     def resource_spec(self, resource_name: str):
         resources = self.manifest.get("resources", {})
@@ -306,10 +306,8 @@ class ResourceInstaller:
             raise KeyError(f"Unknown resource: {resource_name}")
         return resources[resource_name]
 
-
     def resource_dir(self, resource_name: str):
         return self.dest / resource_name
-
 
     def resource_path(self, resource_name: str):
         if resource_name == "gnomad":
@@ -317,10 +315,15 @@ class ResourceInstaller:
         spec = self.resource_spec(resource_name)
         return self.resource_dir(resource_name) / spec["filename"]
 
-
-    def install(self, resource_names: list[str], force: bool = False, 
-                source_url: str = None, index_url: str = None,
-                chromosomes=None, keep_vcf_files: bool = False):
+    def install(
+        self,
+        resource_names: list[str],
+        force: bool = False,
+        source_url: str | None = None,
+        index_url: str | None = None,
+        chromosomes=None,
+        keep_vcf_files: bool = False,
+    ):
         installed = {}
         for resource_name in resource_names:
             if resource_name == "alphamissense":
@@ -346,9 +349,13 @@ class ResourceInstaller:
                 raise NotImplementedError(f"Installation is not implemented for {resource_name}.")
         return installed
 
-
-    def prepare(self, resource_names: list[str], force: bool = False,
-                chromosomes=None, keep_vcf_files: bool = False):
+    def prepare(
+        self,
+        resource_names: list[str],
+        force: bool = False,
+        chromosomes=None,
+        keep_vcf_files: bool = False,
+    ):
         prepared = {}
         for resource_name in resource_names:
             if resource_name == "alphamissense":
@@ -369,26 +376,27 @@ class ResourceInstaller:
                 raise NotImplementedError(f"Preparation is not implemented for {resource_name}.")
         return prepared
 
-
     def gnomad_tsv_path(self, chrom: str):
         spec = self.resource_spec("gnomad")
         filename = spec.get("tsv_filename_template").format(chrom=chrom)
         return self.resource_dir("gnomad") / filename
-
 
     def gnomad_vcf_path(self, chrom: str):
         spec = self.resource_spec("gnomad")
         filename = spec.get("vcf_filename_template").format(chrom=chrom)
         return self.resource_dir("gnomad") / filename
 
-
     def gnomad_index_path(self, chrom: str):
         return Path(str(self.gnomad_vcf_path(chrom)) + ".tbi")
 
-
-    def install_gnomad(self, force: bool = False, source_url: str = None,
-                       index_url: str = None, chromosomes=None,
-                       keep_vcf_files: bool = False):
+    def install_gnomad(
+        self,
+        force: bool = False,
+        source_url: str | None = None,
+        index_url: str | None = None,
+        chromosomes=None,
+        keep_vcf_files: bool = False,
+    ):
         spec = self.resource_spec("gnomad")
         resource_dir = self.resource_dir("gnomad")
         resource_dir.mkdir(parents=True, exist_ok=True)
@@ -457,9 +465,7 @@ class ResourceInstaller:
         )
         return resource_dir
 
-
-    def prepare_gnomad(self, force: bool = False, chromosomes=None,
-                       keep_vcf_files: bool = False):
+    def prepare_gnomad(self, force: bool = False, chromosomes=None, keep_vcf_files: bool = False):
         spec = self.resource_spec("gnomad")
         resource_dir = self.resource_dir("gnomad")
         resource_dir.mkdir(parents=True, exist_ok=True)
@@ -495,8 +501,9 @@ class ResourceInstaller:
         )
         return resource_dir
 
-
-    def install_cadd(self, force: bool = False, source_url: str = None, index_url: str = None):
+    def install_cadd(
+        self, force: bool = False, source_url: str | None = None, index_url: str | None = None
+    ):
         spec = self.resource_spec("cadd")
         resource_dir = self.resource_dir("cadd")
         resource_dir.mkdir(parents=True, exist_ok=True)
@@ -524,7 +531,6 @@ class ResourceInstaller:
         self._update_local_manifest("cadd", path)
         return path
 
-
     def prepare_cadd(self):
         spec = self.resource_spec("cadd")
         path = self.resource_path("cadd")
@@ -545,8 +551,7 @@ class ResourceInstaller:
         self._update_local_manifest("cadd", path)
         return path
 
-
-    def install_alphamissense(self, force: bool = False, source_url: str = None):
+    def install_alphamissense(self, force: bool = False, source_url: str | None = None):
         spec = self.resource_spec("alphamissense")
         resource_dir = self.resource_dir("alphamissense")
         resource_dir.mkdir(parents=True, exist_ok=True)
@@ -573,7 +578,6 @@ class ResourceInstaller:
         self._update_local_manifest("alphamissense", path)
         return path
 
-
     def prepare_alphamissense(self):
         spec = self.resource_spec("alphamissense")
         path = self.resource_path("alphamissense")
@@ -596,7 +600,6 @@ class ResourceInstaller:
         self._update_local_manifest("alphamissense", path)
         return path
 
-
     def prepare_lcr(self):
         path = self.resource_path("lcr")
         spec = self.resource_spec("lcr")
@@ -607,7 +610,6 @@ class ResourceInstaller:
             raise ValueError(f"LCR file failed validation: {path}")
         self._update_local_manifest("lcr", path)
         return path
-
 
     def prepare_ensembl(self):
         path = self.resource_path("ensembl")
@@ -620,8 +622,7 @@ class ResourceInstaller:
         self._update_local_manifest("ensembl", path)
         return path
 
-
-    def check(self, resource_names: list[str] = None):
+    def check(self, resource_names: list[str] | None = None):
         """Checks selected resources known to the current manifest."""
         results = {}
         resource_names = resource_names or list(self.manifest.get("resources", {}).keys())
@@ -665,7 +666,8 @@ class ResourceInstaller:
                                 messages.append("Tabix index checksum mismatch.")
                         try:
                             validate_tabix_file(path)
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
+                            # Record the failure and continue checking other resources.
                             ok = False
                             messages.append(f"Cannot open tabix file: {e}")
 
@@ -675,7 +677,6 @@ class ResourceInstaller:
                 "messages": messages,
             }
         return results
-
 
     def config_block(self):
         """Builds a resources config block from installed resources."""
@@ -692,7 +693,9 @@ class ResourceInstaller:
                 "cadd_file": str(cadd_path) if cadd_path and cadd_path.exists() else None,
                 "gnomad_dir": str(gnomad_path) if self._has_gnomad_tsvs(gnomad_path) else None,
                 "lcr_tree_file": str(lcr_path) if lcr_path and lcr_path.exists() else None,
-                "ensembl_file": str(ensembl_path) if ensembl_path and ensembl_path.exists() else None,
+                "ensembl_file": str(ensembl_path)
+                if ensembl_path and ensembl_path.exists()
+                else None,
                 "alphamissense_file": (
                     str(alphamissense_path)
                     if alphamissense_path and alphamissense_path.exists()
@@ -701,8 +704,7 @@ class ResourceInstaller:
             }
         }
 
-
-    def write_config(self, output: str = None):
+    def write_config(self, output: str | None = None):
         """Writes or returns a YAML resources config block."""
         config = self.config_block()
         text = yaml.safe_dump(config, sort_keys=False)
@@ -711,7 +713,6 @@ class ResourceInstaller:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(text)
         return text
-
 
     @staticmethod
     def _format_resource_urls(urls: list, chrom: str, filename: str):
@@ -725,18 +726,16 @@ class ResourceInstaller:
                 formatted.append(url)
         return formatted
 
-
-    def _validate_existing_file(self, path: Path, checksum: str,
-                                checksum_type: str, label: str):
+    def _validate_existing_file(self, path: Path, checksum: str, checksum_type: str, label: str):
         path = Path(path)
         if not path.exists():
             raise FileNotFoundError(f"Missing {label} file: {path}")
         if checksum and not verify_checksum(path, checksum, checksum_type):
             raise ValueError(f"{label} file failed checksum validation: {path}")
 
-
-    def _prepare_gnomad_chromosome(self, chrom: str, af_fields: list[str],
-                                   force: bool = False, keep_vcf_files: bool = False):
+    def _prepare_gnomad_chromosome(
+        self, chrom: str, af_fields: list[str], force: bool = False, keep_vcf_files: bool = False
+    ):
         tsv_path = self.gnomad_tsv_path(chrom)
         if tsv_path.exists() and not force:
             if validate_gnomad_tsv(tsv_path, af_fields):
@@ -765,7 +764,6 @@ class ResourceInstaller:
             self._remove_gnomad_source_files(chrom)
         return tsv_path
 
-
     def _discover_gnomad_chromosomes(self):
         gnomad_dir = self.resource_dir("gnomad")
         spec = self.resource_spec("gnomad")
@@ -778,10 +776,10 @@ class ResourceInstaller:
             if not name.startswith(prefix):
                 continue
             if name.endswith(".vcf.bgz"):
-                chrom = name[len(prefix):-len(suffix)]
+                chrom = name[len(prefix) : -len(suffix)]
             elif name.endswith(".tsv"):
                 tsv_suffix = ".tsv"
-                chrom = name[len(prefix):-len(tsv_suffix)]
+                chrom = name[len(prefix) : -len(tsv_suffix)]
             else:
                 continue
             try:
@@ -794,12 +792,10 @@ class ResourceInstaller:
         order = {chrom: i for i, chrom in enumerate(DEFAULT_GNOMAD_CHROMOSOMES)}
         return sorted(discovered, key=lambda chrom: order.get(chrom, len(order)))
 
-
     def _remove_gnomad_source_files(self, chrom: str):
         for path in [self.gnomad_vcf_path(chrom), self.gnomad_index_path(chrom)]:
             if path.exists():
                 path.unlink()
-
 
     def _local_manifest_resource(self, resource_name: str):
         local_manifest_path = self.dest / "manifest.yaml"
@@ -807,7 +803,6 @@ class ResourceInstaller:
             return {}
         local_manifest = yaml.safe_load(local_manifest_path.read_text()) or {}
         return local_manifest.get("resources", {}).get(resource_name, {}) or {}
-
 
     def _check_gnomad(self):
         spec = self.resource_spec("gnomad")
@@ -838,7 +833,6 @@ class ResourceInstaller:
             "messages": messages,
         }
 
-
     def _check_lcr(self):
         path = self.resource_path("lcr")
         spec = self.resource_spec("lcr")
@@ -848,9 +842,7 @@ class ResourceInstaller:
         if not path.exists():
             ok = False
             messages.append(f"Missing file: {path}")
-        elif not verify_checksum(
-            path, spec.get("checksum"), spec.get("checksum_type", "sha256")
-        ):
+        elif not verify_checksum(path, spec.get("checksum"), spec.get("checksum_type", "sha256")):
             ok = False
             messages.append("LCR file checksum mismatch.")
         elif not validate_lcr_file(path):
@@ -863,7 +855,6 @@ class ResourceInstaller:
             "messages": messages,
         }
 
-
     def _check_ensembl(self):
         path = self.resource_path("ensembl")
         spec = self.resource_spec("ensembl")
@@ -873,9 +864,7 @@ class ResourceInstaller:
         if not path.exists():
             ok = False
             messages.append(f"Missing file: {path}")
-        elif not verify_checksum(
-            path, spec.get("checksum"), spec.get("checksum_type", "sha256")
-        ):
+        elif not verify_checksum(path, spec.get("checksum"), spec.get("checksum_type", "sha256")):
             ok = False
             messages.append("Ensembl file checksum mismatch.")
         elif not validate_ensembl_file(path):
@@ -888,15 +877,14 @@ class ResourceInstaller:
             "messages": messages,
         }
 
-
     def _has_gnomad_tsvs(self, gnomad_path: Path):
         if not gnomad_path or not gnomad_path.exists():
             return False
         return any(gnomad_path.glob("gnomad.exomes.v4.1.sites.chr*.tsv"))
 
-
-    def _ensure_downloaded_file(self, path: Path, urls: list, checksum: str,
-                                checksum_type: str, force: bool, label: str):
+    def _ensure_downloaded_file(
+        self, path: Path, urls: list, checksum: str, checksum_type: str, force: bool, label: str
+    ):
         if path.exists() and not force:
             if not verify_checksum(path, checksum, checksum_type):
                 raise ValueError(
@@ -916,7 +904,8 @@ class ResourceInstaller:
                 download_file(url, path, resume=True)
                 last_error = None
                 break
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Try the next available download URL.
                 last_error = e
 
         if last_error is not None:
@@ -925,8 +914,7 @@ class ResourceInstaller:
         if not verify_checksum(path, checksum, checksum_type):
             raise ValueError(f"Downloaded {label} file failed checksum validation: {path}")
 
-
-    def _update_local_manifest(self, resource_name: str, path: Path, extra: dict = None):
+    def _update_local_manifest(self, resource_name: str, path: Path, extra: dict | None = None):
         local_manifest_path = self.dest / "manifest.yaml"
         local_manifest = {}
         if local_manifest_path.exists():

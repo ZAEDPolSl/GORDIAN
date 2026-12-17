@@ -1,7 +1,7 @@
 import argparse
 import sys
-from gordian_scoring.resources.installer import ResourceInstaller, parse_chromosome_selection
 
+from gordian_scoring.resources.installer import ResourceInstaller, parse_chromosome_selection
 
 INSTALL_RESOURCE_CHOICES = ["alphamissense", "cadd", "gnomad"]
 RESOURCE_CHOICES = INSTALL_RESOURCE_CHOICES + ["lcr", "ensembl"]
@@ -19,76 +19,84 @@ def main():
     parser = argparse.ArgumentParser(description="Install and check external GORDIAN resources.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    install_parser = subparsers.add_parser("install", 
-                                           help="Download and prepare resources.")
-    install_parser.add_argument("--dest", 
-                                required=True, 
-                                help="Destination directory for resources.")
-    install_parser.add_argument("--resources", 
-                                nargs="+",
-                                required=True,
-                                choices=INSTALL_RESOURCE_CHOICES,
-                                help="Resources to install.")
-    install_parser.add_argument("--chromosomes", 
-                                nargs="+", 
-                                required=False,
-                                help=("Chromosomes to install for GnomAD. Defaults to 1-22 and X. "
-                                      "Accepts values such as 1, 1-10, or 3,4,5,X."))
-    install_parser.add_argument("--force", 
-                                action="store_true",
-                                help="Re-download an existing resource file.")
-    install_parser.add_argument("--keep-vcf-files", 
-                                action="store_true",
-                                help="Keep GnomAD source VCF files after TSV preparation.")
-    install_parser.add_argument("--source-url", 
-                                required=False,
-                                help="Override source URL for the selected resource.")
-    install_parser.add_argument("--index-url", 
-                                required=False,
-                                help="Override source URL for the selected resource index.")
+    install_parser = subparsers.add_parser("install", help="Download and prepare resources.")
+    install_parser.add_argument(
+        "--dest", required=True, help="Destination directory for resources."
+    )
+    install_parser.add_argument(
+        "--resources",
+        nargs="+",
+        required=True,
+        choices=INSTALL_RESOURCE_CHOICES,
+        help="Resources to install.",
+    )
+    install_parser.add_argument(
+        "--chromosomes",
+        nargs="+",
+        required=False,
+        help=(
+            "Chromosomes to install for GnomAD. Defaults to 1-22 and X. "
+            "Accepts values such as 1, 1-10, or 3,4,5,X."
+        ),
+    )
+    install_parser.add_argument(
+        "--force", action="store_true", help="Re-download an existing resource file."
+    )
+    install_parser.add_argument(
+        "--keep-vcf-files",
+        action="store_true",
+        help="Keep GnomAD source VCF files after TSV preparation.",
+    )
+    install_parser.add_argument(
+        "--source-url", required=False, help="Override source URL for the selected resource."
+    )
+    install_parser.add_argument(
+        "--index-url", required=False, help="Override source URL for the selected resource index."
+    )
 
-    prepare_parser = subparsers.add_parser("prepare", 
-                                           help="Prepare manually downloaded resources.")
-    prepare_parser.add_argument("--dest", 
-                                required=True, 
-                                help="Destination directory for resources.")
-    prepare_parser.add_argument("--resources", 
-                                nargs="+", 
-                                required=True,
-                                choices=RESOURCE_CHOICES,
-                                help="Resources to prepare.")
-    prepare_parser.add_argument("--chromosomes", 
-                                nargs="+", 
-                                required=False,
-                                help=("Chromosomes to prepare for GnomAD. If omitted, prepares "
-                                      "chromosomes found in the GnomAD resource folder."))
-    prepare_parser.add_argument("--force", 
-                                action="store_true",
-                                help="Re-create existing generated files where applicable.")
-    prepare_parser.add_argument("--keep-vcf-files", 
-                                action="store_true",
-                                help="Keep GnomAD source VCF files after TSV preparation.")
+    prepare_parser = subparsers.add_parser("prepare", help="Prepare manually downloaded resources.")
+    prepare_parser.add_argument(
+        "--dest", required=True, help="Destination directory for resources."
+    )
+    prepare_parser.add_argument(
+        "--resources",
+        nargs="+",
+        required=True,
+        choices=RESOURCE_CHOICES,
+        help="Resources to prepare.",
+    )
+    prepare_parser.add_argument(
+        "--chromosomes",
+        nargs="+",
+        required=False,
+        help=(
+            "Chromosomes to prepare for GnomAD. If omitted, prepares "
+            "chromosomes found in the GnomAD resource folder."
+        ),
+    )
+    prepare_parser.add_argument(
+        "--force", action="store_true", help="Re-create existing generated files where applicable."
+    )
+    prepare_parser.add_argument(
+        "--keep-vcf-files",
+        action="store_true",
+        help="Keep GnomAD source VCF files after TSV preparation.",
+    )
 
-    check_parser = subparsers.add_parser("check", 
-                                         help="Check installed resources.")
-    check_parser.add_argument("--dest", 
-                              required=True, 
-                              help="Destination directory for resources.")
-    check_parser.add_argument("--resources", 
-                              nargs="+", 
-                              required=False,
-                              default=None,
-                              choices=RESOURCE_CHOICES,
-                              help="Resources to check. Checks all known resources if omitted.")
+    check_parser = subparsers.add_parser("check", help="Check installed resources.")
+    check_parser.add_argument("--dest", required=True, help="Destination directory for resources.")
+    check_parser.add_argument(
+        "--resources",
+        nargs="+",
+        required=False,
+        default=None,
+        choices=RESOURCE_CHOICES,
+        help="Resources to check. Checks all known resources if omitted.",
+    )
 
-    config_parser = subparsers.add_parser("write-config", 
-                                          help="Write a resources config block.")
-    config_parser.add_argument("--dest", 
-                               required=True, 
-                               help="Destination directory for resources.")
-    config_parser.add_argument("--output", 
-                               required=False, 
-                               help="Output YAML file.")
+    config_parser = subparsers.add_parser("write-config", help="Write a resources config block.")
+    config_parser.add_argument("--dest", required=True, help="Destination directory for resources.")
+    config_parser.add_argument("--output", required=False, help="Output YAML file.")
 
     args = parser.parse_args()
     installer = ResourceInstaller(args.dest)

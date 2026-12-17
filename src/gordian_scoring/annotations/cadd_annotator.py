@@ -1,13 +1,13 @@
-import pysam
-import pandas as pd
-from tqdm import tqdm
-from typing import List
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+import pandas as pd
+import pysam
+from tqdm import tqdm
 
-def _chunked(seq: List, chunk_size: int):
+
+def _chunked(seq: list, chunk_size: int):
     for i in range(0, len(seq), chunk_size):
-        yield seq[i:i + chunk_size]
+        yield seq[i : i + chunk_size]
 
 
 def _chromosome_candidates(chrom, contigs: set):
@@ -32,26 +32,21 @@ def _chromosome_candidates(chrom, contigs: set):
     return deduplicated
 
 
-def _annotate_cadd_chunk(
-    records: List,
-    cadd_path: str,
-    show_progress: bool = False):
+def _annotate_cadd_chunk(records: list, cadd_path: str, show_progress: bool = False):
     """
     Worker processing one chunk of variants.
     Each worker opens its own TabixFile handle.
     """
     cadd = pysam.TabixFile(cadd_path)
     contigs = set(cadd.contigs)
-    results: List = []
+    results: list = []
 
     # Optional cache for repeated lookups at the same genomic position
     locus_cache = {}
 
     iterator = records
     if show_progress:
-        iterator = tqdm(records, total=len(records), 
-                        desc="Annotating with CADD", 
-                        unit="Variants")
+        iterator = tqdm(records, total=len(records), desc="Annotating with CADD", unit="Variants")
 
     try:
         for chrom, pos, ref, alt in iterator:
@@ -105,7 +100,8 @@ def annotate_with_cadd(
     ref_col: str,
     alt_col: str,
     threads: int = 8,
-    chunk_size: int = 5000):
+    chunk_size: int = 5000,
+):
     """
     Annotates input dataframe with CADD Phred scores.
     Works only for SNVs.
@@ -135,18 +131,15 @@ def annotate_with_cadd(
         out["CADD_raw"] = None
         return out
 
-    records: List = list(query_df.itertuples(index=False, 
-                                             name=None))
+    records: list = list(query_df.itertuples(index=False, name=None))
 
     if threads == 1:
         annotated_records = _annotate_cadd_chunk(
-            records=records,
-            cadd_path=str(cadd_path),
-            show_progress=True
+            records=records, cadd_path=str(cadd_path), show_progress=True
         )
     else:
         total_chunks = (len(records) + chunk_size - 1) // chunk_size
-        annotated_records: List = []
+        annotated_records: list = []
 
         with ProcessPoolExecutor(max_workers=threads) as executor:
             futures = [
@@ -155,21 +148,11 @@ def annotate_with_cadd(
             ]
 
             for future in tqdm(
-                as_completed(futures),
-                total=total_chunks,
-                desc="Annotating with CADD",
-                unit="chunk"
+                as_completed(futures), total=total_chunks, desc="Annotating with CADD", unit="chunk"
             ):
                 annotated_records.extend(future.result())
 
-    annotated_df = pd.DataFrame(
-        annotated_records,
-        columns=key_cols + ["CADD", "CADD_raw"]
-    )
+    annotated_df = pd.DataFrame(annotated_records, columns=key_cols + ["CADD", "CADD_raw"])
 
-    merged = df.merge(
-        annotated_df,
-        on=key_cols,
-        how="left"
-    )
+    merged = df.merge(annotated_df, on=key_cols, how="left")
     return merged

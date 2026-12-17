@@ -1,7 +1,9 @@
-import yaml
 import pickle
-import pysam
 from pathlib import Path
+
+import pysam
+import yaml
+
 from gordian_scoring.resources import installer as resource_installer
 from gordian_scoring.resources.installer import (
     ResourceInstaller,
@@ -57,23 +59,25 @@ def test_compute_checksum_supports_sha256(tmp_path):
 def _make_gnomad_vcf_fixture(tmp_path, chrom="chr1"):
     path = tmp_path / "fixture_gnomad.vcf"
     path.write_text(
-        "\n".join([
-            "##fileformat=VCFv4.2",
-            f"##contig=<ID={chrom}>",
-            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Alternate allele frequency\">",
-            "##INFO=<ID=AF_afr,Number=A,Type=Float,Description=\"AF afr\">",
-            "##INFO=<ID=AF_fin,Number=A,Type=Float,Description=\"AF fin\">",
-            "##INFO=<ID=AF_nfe,Number=A,Type=Float,Description=\"AF nfe\">",
-            "##INFO=<ID=AF_grpmax,Number=A,Type=Float,Description=\"AF grpmax\">",
-            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
-            (
-                f"{chrom}\t100\trs1\tA\tG,T\t.\tPASS\t"
-                "AF=0.01,0.02;AF_afr=0.03,0.04;AF_fin=0.05,.;"
-                "AF_nfe=0.07,0.08;AF_grpmax=0.09,0.10"
-            ),
-            f"{chrom}\t200\t.\tC\tA\t.\tPASS\tAC_nfe=1;AN_nfe=10",
-            "",
-        ]),
+        "\n".join(
+            [
+                "##fileformat=VCFv4.2",
+                f"##contig=<ID={chrom}>",
+                '##INFO=<ID=AF,Number=A,Type=Float,Description="Alternate allele frequency">',
+                '##INFO=<ID=AF_afr,Number=A,Type=Float,Description="AF afr">',
+                '##INFO=<ID=AF_fin,Number=A,Type=Float,Description="AF fin">',
+                '##INFO=<ID=AF_nfe,Number=A,Type=Float,Description="AF nfe">',
+                '##INFO=<ID=AF_grpmax,Number=A,Type=Float,Description="AF grpmax">',
+                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+                (
+                    f"{chrom}\t100\trs1\tA\tG,T\t.\tPASS\t"
+                    "AF=0.01,0.02;AF_afr=0.03,0.04;AF_fin=0.05,.;"
+                    "AF_nfe=0.07,0.08;AF_grpmax=0.09,0.10"
+                ),
+                f"{chrom}\t200\t.\tC\tA\t.\tPASS\tAC_nfe=1;AN_nfe=10",
+                "",
+            ]
+        ),
         encoding="utf-8",
     )
     gz_path = pysam.tabix_index(str(path), preset="vcf", force=True)
@@ -501,12 +505,15 @@ def test_check_reports_missing_alphamissense(tmp_path):
 def test_prepare_ensembl_df_replaces_zero_and_missing_exon_lengths(tmp_path):
     import numpy as np
     import pandas as pd
+
     from gordian_scoring.resources.manager import ResourceManager
 
-    ensembl_data = pd.DataFrame({
-        "gene_id": ["GENE1", "GENE2", "GENE3", "GENE4"],
-        "exons_length": [100.0, 201.0, 0.0, np.nan],
-    })
+    ensembl_data = pd.DataFrame(
+        {
+            "gene_id": ["GENE1", "GENE2", "GENE3", "GENE4"],
+            "exons_length": [100.0, 201.0, 0.0, np.nan],
+        }
+    )
 
     ensembl_path = tmp_path / "ensembl_test.txt"
 
@@ -516,9 +523,11 @@ def test_prepare_ensembl_df_replaces_zero_and_missing_exon_lengths(tmp_path):
         index=False,
     )
 
-    manager = ResourceManager({
-        "ensembl_file": str(ensembl_path),
-    })
+    manager = ResourceManager(
+        {
+            "ensembl_file": str(ensembl_path),
+        }
+    )
 
     result = manager.prepare_ensembl_df()
 

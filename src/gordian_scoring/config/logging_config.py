@@ -1,9 +1,10 @@
-import os
-import yaml
 import logging
+import os
+from datetime import datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from datetime import datetime
+
+import yaml
 
 
 def setup_logger(logger_name, log_file, level=logging.INFO):
@@ -38,7 +39,7 @@ def setup_logger(logger_name, log_file, level=logging.INFO):
     return logger
 
 
-def build_logs_dir(input_path: str, output_dir: str = None, logs_folder: str = "logs"):
+def build_logs_dir(input_path: str, output_dir: str | None = None, logs_folder: str = "logs"):
     """Builds the logs directory inside the selected output folder."""
     if output_dir:
         base_dir = Path(os.path.splitext(output_dir)[0])

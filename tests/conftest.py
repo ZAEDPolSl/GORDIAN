@@ -1,8 +1,9 @@
-import pytest
-import pandas as pd
 from pathlib import Path
-from gordian_scoring.config.config_loader import Config
 
+import pandas as pd
+import pytest
+
+from gordian_scoring.config.config_loader import Config
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES_DIR = PACKAGE_ROOT / "examples"
@@ -48,11 +49,13 @@ def expected_dir():
 @pytest.fixture
 def validator_config():
     cfg = Config()
-    cfg.additional_columns.update({
-        "custom_af": None,
-        "gene_func": "Func.refGene",
-        "alt_index": "ALT_Index",
-    })
+    cfg.additional_columns.update(
+        {
+            "custom_af": None,
+            "gene_func": "Func.refGene",
+            "alt_index": "ALT_Index",
+        }
+    )
     return cfg
 
 

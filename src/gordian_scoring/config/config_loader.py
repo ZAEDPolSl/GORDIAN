@@ -1,12 +1,12 @@
 import yaml
-from gordian_scoring.config.defaults import *
 
+from gordian_scoring.config.defaults import *
 
 REMOVED_SCORING_OPTIONS = {"use_lcr_gene_fraction", "use_entropy"}
 
 
 class Config:
-    def __init__(self, config_path: str = None):
+    def __init__(self, config_path: str | None = None):
         """Config file loader from specified path. Must be .yaml format."""
         # 1. Load default params
         self.required_columns = REQUIRED_COLUMNS.copy()
@@ -22,7 +22,6 @@ class Config:
         if config_path:
             self._load_user_config(config_path)
 
-
     def to_dict(self):
         """Changes Config object into dictionary."""
         return {
@@ -33,10 +32,9 @@ class Config:
             "resource_paths": self.resource_paths,
             "options": self.options,
             "snp_in_lcr_mapping": self.snp_in_lcr_mapping,
-            "alpha_missense_fillvalue": self.alpha_missense_fillvalue
+            "alpha_missense_fillvalue": self.alpha_missense_fillvalue,
         }
-    
-    
+
     def _load_user_config(self, path: str):
         """Loads user config and updates default values."""
         with open(path) as f:
@@ -49,14 +47,15 @@ class Config:
         self.alpha_missense_fillvalue.update(user_cfg.get("alpha_missense_other_variants", {}))
         self.resource_paths.update(user_cfg.get("resources", {}))
         user_options = user_cfg.get("options", {}) or {}
-        self.options.update({
-            key: value
-            for key, value in user_options.items()
-            if key not in REMOVED_SCORING_OPTIONS
-        })
+        self.options.update(
+            {
+                key: value
+                for key, value in user_options.items()
+                if key not in REMOVED_SCORING_OPTIONS
+            }
+        )
         self.snp_in_lcr_mapping.update(user_cfg.get("snp_in_lcr_mapping", {}))
-        
-        
+
     def __getitem__(self, key):
         if key in self.required_columns:
             return self.required_columns[key]
@@ -75,17 +74,16 @@ class Config:
         else:
             raise KeyError(f"Key '{key}' not found in config.")
 
-
     def __repr__(self):
-        all_keys = list(self.required_columns.keys()) + \
-               list(self.additional_columns.keys()) + \
-               list(self.vep_mapping.keys()) + \
-               list(self.cadd_thresholds.keys()) + \
-               list(self.resource_paths.keys()) + \
-               list(self.options.keys()) + \
-               list(self.snp_in_lcr_mapping.keys()) + \
-               list(self.alpha_missense_fillvalue.keys())
+        all_keys = (
+            list(self.required_columns.keys())
+            + list(self.additional_columns.keys())
+            + list(self.vep_mapping.keys())
+            + list(self.cadd_thresholds.keys())
+            + list(self.resource_paths.keys())
+            + list(self.options.keys())
+            + list(self.snp_in_lcr_mapping.keys())
+            + list(self.alpha_missense_fillvalue.keys())
+        )
 
         return "<Config with keys: " + str(all_keys) + ">"
-
-    

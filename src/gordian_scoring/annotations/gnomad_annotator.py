@@ -1,8 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
 import pandas as pd
 from tqdm import tqdm
-from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
-
 
 GNOMAD_AF_COLUMNS = [
     "AF",
@@ -42,8 +42,7 @@ def augment_af_df(df: pd.DataFrame):
     flipped = df.copy()
     flipped = flipped.rename(columns={"REF": "ALT", "ALT": "REF"})
     df_augmented = pd.concat([df, flipped], ignore_index=True)
-    df_augmented = df_augmented.drop_duplicates(
-                            subset=["CHROM", "POS", "REF", "ALT"])
+    df_augmented = df_augmented.drop_duplicates(subset=["CHROM", "POS", "REF", "ALT"])
     return df_augmented
 
 
@@ -55,8 +54,9 @@ def _annotate_gnomad_one_chrom(
     ref_col: str,
     alt_col: str,
     populations: list[str],
-    read_chunksize: int):
-    
+    read_chunksize: int,
+):
+
     maf_subset = maf_subset.copy()
     maf_subset["_input_order"] = maf_subset.index
 
@@ -149,9 +149,10 @@ def annotate_with_gnomad(
     pos_col: str,
     ref_col: str,
     alt_col: str,
-    populations: list[str] = ["AF_nfe", "AF_fin"],
+    populations: list[str] | None = None,
     threads: int = 8,
-    read_chunksize: int = 500_000):
+    read_chunksize: int = 500_000,
+):
     """
     Annotates input dataframe with GnomAD allele frequency.
     Expects one file per chromosome named
@@ -172,11 +173,14 @@ def annotate_with_gnomad(
     Returns:
         pd.DataFrame: input file with additional columns for specified populations
     """
+
+    if populations is None:
+        populations = ["AF_nfe", "AF_fin"]
+
     gnomad_dir = Path(gnomad_dir)
 
     chromosome_groups = [
-        (chrom, group.copy())
-        for chrom, group in df.groupby(chrom_col, sort=False)
+        (chrom, group.copy()) for chrom, group in df.groupby(chrom_col, sort=False)
     ]
 
     if not chromosome_groups:
@@ -189,9 +193,7 @@ def annotate_with_gnomad(
     merged_dfs = []
 
     if threads <= 1:
-        iterator = tqdm(chromosome_groups, 
-                        desc="Annotating with GnomAD", 
-                        unit="Chromosome")
+        iterator = tqdm(chromosome_groups, desc="Annotating with GnomAD", unit="Chromosome")
         for chrom, maf_subset in iterator:
             gnomad_path = gnomad_dir / f"gnomad.exomes.v4.1.sites.{chrom}.tsv"
             merged = _annotate_gnomad_one_chrom(
@@ -222,16 +224,20 @@ def annotate_with_gnomad(
                 for chrom, maf_subset in chromosome_groups
             }
 
-            for future in tqdm(as_completed(futures), total=len(futures), 
-                               desc="Annotating with GnomAD", unit="Chromosome"):
+            for future in tqdm(
+                as_completed(futures),
+                total=len(futures),
+                desc="Annotating with GnomAD",
+                unit="Chromosome",
+            ):
                 merged_dfs.append(future.result())
 
     final_df = pd.concat(merged_dfs, ignore_index=True, sort=False)
     final_df = final_df.sort_values("_input_order", kind="stable")
     final_df = final_df.drop(
-                            columns=["CHROM", "POS", "REF", "ALT", "_input_order"],
-                            errors="ignore",
-                        )
+        columns=["CHROM", "POS", "REF", "ALT", "_input_order"],
+        errors="ignore",
+    )
     final_df = final_df.reset_index(drop=True)
     population_cols = [pop for pop in populations if pop in final_df.columns]
     other_cols = [col for col in final_df.columns if col not in population_cols]

@@ -1,12 +1,13 @@
-import sys
-import yaml
 import hashlib
 import platform
-from datetime import datetime, timezone
-from pathlib import Path
+import sys
+from datetime import UTC, datetime
 from importlib.metadata import version
-from gordian_scoring import __version__
+from pathlib import Path
 
+import yaml
+
+from gordian_scoring import __version__
 
 DEPENDENCIES = [
     "intervaltree",
@@ -56,7 +57,7 @@ def save_run_metadata(config, logs_dir: Path, command_name: str, timestamp: str)
     logs_dir.mkdir(parents=True, exist_ok=True)
     path = logs_dir / f"{command_name}_versions_{timestamp}.yaml"
     metadata = {
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "code": {
             "package": "gordian-scoring",
             "version": __version__,

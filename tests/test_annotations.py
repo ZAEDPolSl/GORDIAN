@@ -1,11 +1,13 @@
+import pickle
+from pathlib import Path
+
 import pandas as pd
 import pysam
-import pickle
 import pytest
 from intervaltree import IntervalTree
-from pathlib import Path
-from gordian_scoring.annotations.cadd_annotator import annotate_with_cadd
+
 from gordian_scoring.annotations.alphamissense_annotator import annotate_with_alphamissense
+from gordian_scoring.annotations.cadd_annotator import annotate_with_cadd
 from gordian_scoring.annotations.gnomad_annotator import annotate_with_gnomad
 from gordian_scoring.annotations.lcr_annotator import annotate_snp_in_lcr, load_lcr_tree
 from gordian_scoring.cli.gordian_annotate import _normalize_chromosomes
@@ -47,10 +49,12 @@ def _make_cadd_fixture(tmp_path, chrom):
 
 
 def test_chromosome_normalization_for_annotation_keeps_row_count():
-    df = pd.DataFrame({
-        "Chromosome": ["1", "chr2", "X", "Y", "chrM"],
-        "Start_Position": [1, 2, 3, 4, 5],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["1", "chr2", "X", "Y", "chrM"],
+            "Start_Position": [1, 2, 3, 4, 5],
+        }
+    )
 
     out = _normalize_chromosomes(df, "Chromosome")
 
@@ -59,10 +63,12 @@ def test_chromosome_normalization_for_annotation_keeps_row_count():
 
 
 def test_lcr_annotation_handles_hits_missing_chromosomes_and_bad_positions():
-    df = pd.DataFrame({
-        "Chromosome": ["chr1", "chr1", "chr2", "chr1"],
-        "Start_Position": [15, 30, 15, "bad"],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["chr1", "chr1", "chr2", "chr1"],
+            "Start_Position": [15, 30, 15, "bad"],
+        }
+    )
     lcr_tree = {"chr1": IntervalTree.from_tuples([(10, 20)])}
 
     out = annotate_snp_in_lcr(df, lcr_tree, "Chromosome", "Start_Position")
@@ -82,12 +88,14 @@ def test_lcr_checksum_is_verified_before_loading_pickle(tmp_path):
 
 def test_alphamissense_annotation_accepts_input_chr_when_resource_has_no_chr(tmp_path):
     am_path = _make_alphamissense_fixture(tmp_path, "1")
-    df = pd.DataFrame({
-        "Chromosome": ["chr1"],
-        "Start_Position": [100],
-        "Reference_Allele": ["A"],
-        "Allele": ["G"],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["chr1"],
+            "Start_Position": [100],
+            "Reference_Allele": ["A"],
+            "Allele": ["G"],
+        }
+    )
 
     out = annotate_with_alphamissense(
         df,
@@ -105,12 +113,14 @@ def test_alphamissense_annotation_accepts_input_chr_when_resource_has_no_chr(tmp
 
 def test_alphamissense_annotation_accepts_input_no_chr_when_resource_has_chr(tmp_path):
     am_path = _make_alphamissense_fixture(tmp_path, "chr1")
-    df = pd.DataFrame({
-        "Chromosome": ["1"],
-        "Start_Position": [100],
-        "Reference_Allele": ["A"],
-        "Allele": ["G"],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["1"],
+            "Start_Position": [100],
+            "Reference_Allele": ["A"],
+            "Allele": ["G"],
+        }
+    )
 
     out = annotate_with_alphamissense(
         df,
@@ -128,12 +138,14 @@ def test_alphamissense_annotation_accepts_input_no_chr_when_resource_has_chr(tmp
 
 def test_cadd_annotation_accepts_input_chr_when_resource_has_no_chr(tmp_path):
     cadd_path = _make_cadd_fixture(tmp_path, "1")
-    df = pd.DataFrame({
-        "Chromosome": ["chr1"],
-        "Start_Position": [100],
-        "Reference_Allele": ["A"],
-        "Allele": ["G"],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["chr1"],
+            "Start_Position": [100],
+            "Reference_Allele": ["A"],
+            "Allele": ["G"],
+        }
+    )
 
     out = annotate_with_cadd(
         df,
@@ -151,12 +163,14 @@ def test_cadd_annotation_accepts_input_chr_when_resource_has_no_chr(tmp_path):
 
 def test_cadd_annotation_accepts_input_no_chr_when_resource_has_chr(tmp_path):
     cadd_path = _make_cadd_fixture(tmp_path, "chr1")
-    df = pd.DataFrame({
-        "Chromosome": ["1"],
-        "Start_Position": [100],
-        "Reference_Allele": ["A"],
-        "Allele": ["G"],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["1"],
+            "Start_Position": [100],
+            "Reference_Allele": ["A"],
+            "Allele": ["G"],
+        }
+    )
 
     out = annotate_with_cadd(
         df,
@@ -183,12 +197,14 @@ def test_gnomad_annotation_reads_expanded_af_columns(tmp_path):
         ),
         encoding="utf-8",
     )
-    df = pd.DataFrame({
-        "Chromosome": ["chr1", "chr1"],
-        "Start_Position": [100, 200],
-        "Reference_Allele": ["A", "T"],
-        "Allele": ["G", "C"],
-    })
+    df = pd.DataFrame(
+        {
+            "Chromosome": ["chr1", "chr1"],
+            "Start_Position": [100, 200],
+            "Reference_Allele": ["A", "T"],
+            "Allele": ["G", "C"],
+        }
+    )
 
     out = annotate_with_gnomad(
         df,

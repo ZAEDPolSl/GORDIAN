@@ -1,13 +1,13 @@
-import pysam
-import pandas as pd
-from tqdm import tqdm
-from typing import List
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+import pandas as pd
+import pysam
+from tqdm import tqdm
 
-def _chunked(seq: List, chunk_size: int):
+
+def _chunked(seq: list, chunk_size: int):
     for i in range(0, len(seq), chunk_size):
-        yield seq[i:i + chunk_size]
+        yield seq[i : i + chunk_size]
 
 
 def _chromosome_candidates(chrom, contigs: set):
@@ -34,24 +34,23 @@ def _chromosome_candidates(chrom, contigs: set):
 
 
 def _annotate_alphamissense_chunk(
-    records: List,
-    alphamissense_path: str,
-    show_progress: bool = False):
+    records: list, alphamissense_path: str, show_progress: bool = False
+):
     """
     Worker processing one chunk of variants.
     Each worker opens its own TabixFile handle.
     """
     am = pysam.TabixFile(alphamissense_path)
     contigs = set(am.contigs)
-    results: List = []
+    results: list = []
 
     locus_cache = {}
 
     iterator = records
     if show_progress:
-        iterator = tqdm(records, total=len(records), 
-                        desc="Annotating with AlphaMissense", 
-                        unit="Variants")
+        iterator = tqdm(
+            records, total=len(records), desc="Annotating with AlphaMissense", unit="Variants"
+        )
 
     try:
         for chrom, pos, ref, alt in iterator:
@@ -106,7 +105,8 @@ def annotate_with_alphamissense(
     ref_col: str,
     alt_col: str,
     threads: int = 8,
-    chunk_size: int = 5000):
+    chunk_size: int = 5000,
+):
     """
     Annotates input dataframe with Alpha Missense scores.
     Assumes AlphaMissense file is bgzipped and indexed (tabix).
@@ -137,23 +137,21 @@ def annotate_with_alphamissense(
         out["AlphaMissense_class"] = None
         return out
 
-    records: List = list(query_df.itertuples(index=False, 
-                                             name=None))
+    records: list = list(query_df.itertuples(index=False, name=None))
 
     if threads == 1:
         annotated_records = _annotate_alphamissense_chunk(
-            records=records,
-            alphamissense_path=str(alphamissense_path),
-            show_progress=True
+            records=records, alphamissense_path=str(alphamissense_path), show_progress=True
         )
     else:
         total_chunks = (len(records) + chunk_size - 1) // chunk_size
-        annotated_records: List = []
+        annotated_records: list = []
 
         with ProcessPoolExecutor(max_workers=threads) as executor:
             futures = [
-                executor.submit(_annotate_alphamissense_chunk, 
-                                chunk, str(alphamissense_path), False)
+                executor.submit(
+                    _annotate_alphamissense_chunk, chunk, str(alphamissense_path), False
+                )
                 for chunk in _chunked(records, chunk_size)
             ]
 
@@ -161,18 +159,13 @@ def annotate_with_alphamissense(
                 as_completed(futures),
                 total=total_chunks,
                 desc="Annotating with AlphaMissense",
-                unit="chunk"
+                unit="chunk",
             ):
                 annotated_records.extend(future.result())
 
     annotated_df = pd.DataFrame(
-        annotated_records,
-        columns=key_cols + ["AlphaMissense_score", "AlphaMissense_class"]
+        annotated_records, columns=key_cols + ["AlphaMissense_score", "AlphaMissense_class"]
     )
 
-    merged = df.merge(
-        annotated_df,
-        on=key_cols,
-        how="left"
-    )
+    merged = df.merge(annotated_df, on=key_cols, how="left")
     return merged

@@ -1,13 +1,13 @@
-import pandas as pd
 import logging
 
+import pandas as pd
 
-logger = logging.getLogger('scoring_engine')
+logger = logging.getLogger("scoring_engine")
 
 
 class GeneScoringEngine:
-    """Converts SNP-level importances into gene-level scoring.
-    """
+    """Converts SNP-level importances into gene-level scoring."""
+
     def __init__(
         self,
         gene_id_format: str,
@@ -15,8 +15,9 @@ class GeneScoringEngine:
         snp_genes_vector: pd.Series,
         score_modifiers: dict,
         ensembl_genes: pd.DataFrame,
-        get_gene_feature_fn: callable):
-        
+        get_gene_feature_fn: callable,
+    ):
+
         self.gene_id_format = gene_id_format
         self.snp_matrix_filled = snp_matrix_filled
         self.snp_genes_vector = snp_genes_vector
@@ -26,24 +27,21 @@ class GeneScoringEngine:
         self.use_entropy = score_modifiers["use_entropy"]
         self.get_gene_feature_fn = get_gene_feature_fn
 
-
     def compute(self):
         """Computes gene-level scores based on complete SNP and gene information.
-        
+
         Returns:
         - stats_per_gene: dataframe with gene-level information
         - scores_per_patient: patient-level, gene-level dataframe
         """
         initial_scores = self._aggregate_snp_importances()
 
-        logger.info('Preparing gene-level statistics.')
+        logger.info("Preparing gene-level statistics.")
         stats_per_gene = self._prepare_gene_level_stats(initial_scores)
-        
-        logger.info('Finalizing scores at the patient level.')
-        scores_per_patient = self._finalize_patient_scores(initial_scores, 
-                                                           stats_per_gene)
-        return stats_per_gene, scores_per_patient
 
+        logger.info("Finalizing scores at the patient level.")
+        scores_per_patient = self._finalize_patient_scores(initial_scores, stats_per_gene)
+        return stats_per_gene, scores_per_patient
 
     def _aggregate_snp_importances(self):
         """Aggregates SNP importances for each gene as a sum.
@@ -51,7 +49,7 @@ class GeneScoringEngine:
         Returns:
             pd.DataFrame: dataframe with raw gene scores.
         """
-        logger.info('Converting SNP-level importances to initial gene-level scores.')
+        logger.info("Converting SNP-level importances to initial gene-level scores.")
         gene_to_cols = {}
         for snp, gene in self.snp_genes_vector.dropna().items():
             gene_to_cols.setdefault(gene, []).append(snp)
@@ -66,50 +64,50 @@ class GeneScoringEngine:
         self.score_df = score_df
         return score_df
 
-
     def _prepare_gene_level_stats(self, score_df: pd.DataFrame):
         """Prepares gene length, local entropy and LCR fraction for gene-level scores."""
-        logger.info('Calculating the average gene importance.')
-        gene_avg = score_df.sum() / (score_df > 0).sum() # non-zero average
+        logger.info("Calculating the average gene importance.")
+        gene_avg = score_df.sum() / (score_df > 0).sum()  # non-zero average
         scores = pd.DataFrame(gene_avg.fillna(0), columns=["gene_average_importance"])
 
         if self.use_gene_length:
-            logger.info('Preparing gene length normalization.')
+            logger.info("Preparing gene length normalization.")
             # 3.65 - median of the distribution
             scores["gene_length_norm"] = scores.apply(
-                lambda x: 3.65 / self.get_gene_feature_fn(self.ensembl_genes, 
-                                                          x.name, 
-                                                          self.gene_id_format, 
-                                                          "exons_length_log"),
-                axis=1
+                lambda x: (
+                    3.65
+                    / self.get_gene_feature_fn(
+                        self.ensembl_genes, x.name, self.gene_id_format, "exons_length_log"
+                    )
+                ),
+                axis=1,
             )
 
         if self.use_lcr_fraction:
-            logger.info('Preparing LCR fraction normalization.')
+            logger.info("Preparing LCR fraction normalization.")
             scores["LCR_fraction_norm"] = scores.apply(
-                lambda x: 1 - self.get_gene_feature_fn(self.ensembl_genes, 
-                                                       x.name, 
-                                                       self.gene_id_format, 
-                                                       "exon_lcr_frac"),
-                axis=1
+                lambda x: (
+                    1
+                    - self.get_gene_feature_fn(
+                        self.ensembl_genes, x.name, self.gene_id_format, "exon_lcr_frac"
+                    )
+                ),
+                axis=1,
             )
 
         if self.use_entropy:
-            logger.info('Preparing local entropy normalization.')
+            logger.info("Preparing local entropy normalization.")
             scores["local_entropy"] = scores.apply(
-                lambda x: self.get_gene_feature_fn(self.ensembl_genes, 
-                                                   x.name, 
-                                                   self.gene_id_format, 
-                                                   "exon_lowest_entropy"),
-                axis=1
+                lambda x: self.get_gene_feature_fn(
+                    self.ensembl_genes, x.name, self.gene_id_format, "exon_lowest_entropy"
+                ),
+                axis=1,
             )
 
         scores["n_observations"] = (score_df > 0).sum()
         return scores
 
-
-    def _finalize_patient_scores(self, score_df: pd.DataFrame, 
-                                 stats_per_gene: pd.DataFrame):
+    def _finalize_patient_scores(self, score_df: pd.DataFrame, stats_per_gene: pd.DataFrame):
         """Finalize per patient scores
 
         Args:
@@ -122,13 +120,13 @@ class GeneScoringEngine:
         patient_scores = score_df.copy()
 
         if self.use_gene_length:
-            logger.info('Scores normalized based on gene length.')
+            logger.info("Scores normalized based on gene length.")
             patient_scores = patient_scores * stats_per_gene["gene_length_norm"]
         if self.use_lcr_fraction:
-            logger.info('Scores normalized based on LCR fraction.')
+            logger.info("Scores normalized based on LCR fraction.")
             patient_scores = patient_scores * stats_per_gene["LCR_fraction_norm"]
         if self.use_entropy:
-            logger.info('Scores normalized based on local entropy.')
+            logger.info("Scores normalized based on local entropy.")
             patient_scores = patient_scores * stats_per_gene["local_entropy"]
 
         return patient_scores

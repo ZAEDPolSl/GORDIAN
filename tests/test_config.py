@@ -1,4 +1,5 @@
 import yaml
+
 from gordian_scoring import __version__
 from gordian_scoring.config.config_loader import Config
 from gordian_scoring.config.logging_config import save_config_snapshot
@@ -77,9 +78,7 @@ def test_run_metadata_contains_code_resources_and_environment(tmp_path):
     )
     cfg = Config(config_path)
 
-    metadata_path = save_run_metadata(
-        cfg, tmp_path / "logs", "gordian_scoring", "20260524_120000"
-    )
+    metadata_path = save_run_metadata(cfg, tmp_path / "logs", "gordian_scoring", "20260524_120000")
 
     saved = yaml.safe_load(metadata_path.read_text(encoding="utf-8"))
     assert saved["code"]["package"] == "gordian-scoring"
