@@ -100,3 +100,20 @@ def test_unique_snpid_assurance_makes_sample_snp_pairs_unique():
     assert out.attrs["duplicate_sample_snpid_groups"] == 1
     assert not out.duplicated(["Sample", "snpID"]).any()
     assert out.loc[:1, "snpID"].tolist() == ["snpA_0", "snpA_1"]
+
+
+def test_custom_af_missing_values_and_explicit_zero():
+    df = pd.DataFrame({
+        "AF_nfe": [0.20, 0.20, 0.20, 0.20, ".", "", 0.20, "."],
+        "AF_HD": [0.01, pd.NA, ".", "", pd.NA, ".", 0.0, 0.03],
+    })
+
+    result = pr.handle_allele_frequency(
+        df.copy(),
+        "AF_nfe",
+        "AF_HD",
+    )
+
+    expected = [0.01, 0.20, 0.20, 0.20, 0.0, 0.0, 0.0, 0.03]
+
+    assert result["allele_freq"].tolist() == expected

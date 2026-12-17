@@ -496,3 +496,40 @@ def test_check_reports_missing_alphamissense(tmp_path):
 
     assert results["alphamissense"]["ok"] is False
     assert "Missing file" in results["alphamissense"]["messages"][0]
+
+
+def test_prepare_ensembl_df_replaces_zero_and_missing_exon_lengths(tmp_path):
+    import numpy as np
+    import pandas as pd
+    from gordian_scoring.resources.manager import ResourceManager
+
+    ensembl_data = pd.DataFrame({
+        "gene_id": ["GENE1", "GENE2", "GENE3", "GENE4"],
+        "exons_length": [100.0, 201.0, 0.0, np.nan],
+    })
+
+    ensembl_path = tmp_path / "ensembl_test.txt"
+
+    ensembl_data.to_csv(
+        ensembl_path,
+        sep="\t",
+        index=False,
+    )
+
+    manager = ResourceManager({
+        "ensembl_file": str(ensembl_path),
+    })
+
+    result = manager.prepare_ensembl_df()
+
+    expected_lengths = [100.0, 201.0, 150.5, 150.5]
+
+    np.testing.assert_allclose(
+        result["exons_length"].to_numpy(),
+        expected_lengths,
+    )
+
+    np.testing.assert_allclose(
+        result["exons_length_log"].to_numpy(),
+        np.log10(expected_lengths),
+    )

@@ -65,7 +65,7 @@ class ResourceManager:
         ensembl_genes['exons_length'] = ensembl_genes['exons_length'].fillna(0)
         gene_lengths_ensembl = ensembl_genes['exons_length'].values
         non_zero_mean = gene_lengths_ensembl[gene_lengths_ensembl != 0].mean()
-        ensembl_genes['exons_length'].replace(0, non_zero_mean, inplace=True)
+        ensembl_genes["exons_length"] = ensembl_genes["exons_length"].replace(0, non_zero_mean)
         ensembl_genes['exons_length_log'] = ensembl_genes['exons_length'].apply(
             lambda x: np.log10(x))
         return ensembl_genes

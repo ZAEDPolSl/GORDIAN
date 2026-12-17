@@ -40,9 +40,10 @@ def augment_af_df(df: pd.DataFrame):
     Add flipped info from gnomAD.
     """
     flipped = df.copy()
-    flipped.rename(columns={"REF": "ALT", "ALT": "REF"}, inplace=True)
+    flipped = flipped.rename(columns={"REF": "ALT", "ALT": "REF"})
     df_augmented = pd.concat([df, flipped], ignore_index=True)
-    df_augmented.drop_duplicates(subset=["CHROM", "POS", "REF", "ALT"], inplace=True)
+    df_augmented = df_augmented.drop_duplicates(
+                            subset=["CHROM", "POS", "REF", "ALT"])
     return df_augmented
 
 
@@ -125,7 +126,7 @@ def _annotate_gnomad_one_chrom(
         return maf_subset
 
     af_df = pd.concat(matching_chunks, ignore_index=True)
-    af_df.drop_duplicates(subset=["CHROM", "POS", "REF", "ALT"], inplace=True)
+    af_df = af_df.drop_duplicates(subset=["CHROM", "POS", "REF", "ALT"])
     af_df = augment_af_df(af_df)
 
     merged = pd.merge(
@@ -226,10 +227,12 @@ def annotate_with_gnomad(
                 merged_dfs.append(future.result())
 
     final_df = pd.concat(merged_dfs, ignore_index=True, sort=False)
-    final_df.sort_values("_input_order", kind="stable", inplace=True)
-    final_df.drop(columns=["CHROM", "POS", "REF", "ALT", "_input_order"], 
-                  inplace=True, errors="ignore")
-    final_df.reset_index(drop=True, inplace=True)
+    final_df = final_df.sort_values("_input_order", kind="stable")
+    final_df = final_df.drop(
+                            columns=["CHROM", "POS", "REF", "ALT", "_input_order"],
+                            errors="ignore",
+                        )
+    final_df = final_df.reset_index(drop=True)
     population_cols = [pop for pop in populations if pop in final_df.columns]
     other_cols = [col for col in final_df.columns if col not in population_cols]
     final_df = final_df[other_cols + population_cols]

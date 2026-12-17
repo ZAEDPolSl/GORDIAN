@@ -191,18 +191,28 @@ def explode_genes(df: pd.DataFrame,
     return df_expanded
 
 
-def handle_allele_frequency(df: pd.DataFrame, 
-                            gnomad_allele_freq_col: str, 
-                            hd_allele_freq_col: str):
-    """Prepares allele frequency column."""
-    df[gnomad_allele_freq_col].replace('.',np.nan, inplace=True)
-    if str(hd_allele_freq_col) != 'None':
-        df['allele_freq'] = df[hd_allele_freq_col]
-        df['allele_freq'] = df['allele_freq'].fillna(df[gnomad_allele_freq_col])
+def handle_allele_frequency(
+    df: pd.DataFrame,
+    gnomad_allele_freq_col: str,
+    hd_allele_freq_col: str | None,
+) -> pd.DataFrame:
+    """Prepares allele frequency using custom AF with gnomAD as a fallback."""
+
+    gnomad_af = df[gnomad_allele_freq_col]
+    gnomad_af = gnomad_af.mask(gnomad_af.isin([".", ""]))
+    gnomad_af = pd.to_numeric(gnomad_af, errors="raise")
+
+    if hd_allele_freq_col is not None and hd_allele_freq_col != "None":
+        custom_af = df[hd_allele_freq_col]
+        custom_af = custom_af.mask(custom_af.isin([".", ""]))
+        custom_af = pd.to_numeric(custom_af, errors="raise")
+
+        allele_freq = custom_af.fillna(gnomad_af)
     else:
-        df['allele_freq'] = df[gnomad_allele_freq_col]
-    df['allele_freq'].fillna(0, inplace=True) 
-    df['allele_freq'] = df['allele_freq'].astype('float')
+        allele_freq = gnomad_af
+
+    df["allele_freq"] = allele_freq.fillna(0.0).astype(float)
+
     return df
 
 
