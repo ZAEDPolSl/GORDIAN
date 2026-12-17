@@ -192,3 +192,96 @@ def test_scoring_detects_duplicate_sample_snpid_before_pivot(edge_cases_dir):
 
     with pytest.raises(ValueError, match="duplicated Sample/snpID"):
         scorer.compute_scoring()
+
+
+def test_gordian_score_cli_matches_expected_output(
+    examples_dir,
+    tmp_path,
+    monkeypatch,
+):
+    import sys
+    import yaml
+    from gordian_scoring.cli.gordian_score import main
+
+    # Prepare a temporary Ensembl resource
+    ensembl_path = tmp_path / "ensembl.txt"
+
+    ensembl_genes = _example_ensembl_fixture().drop(
+        columns=["exons_length_log"]
+    )
+
+    ensembl_genes.to_csv(
+        ensembl_path,
+        sep="\t",
+        index=False,
+    )
+
+    # Prepare a configuration file with the local Ensembl resource
+    config_path = tmp_path / "config.yaml"
+
+    with open(
+        examples_dir / "example_raw_config.yaml",
+        encoding="utf-8",
+    ) as f:
+        config = yaml.safe_load(f)
+
+    config["resources"]["ensembl_file"] = str(ensembl_path)
+
+    with open(config_path, "w", encoding="utf-8") as f:
+        yaml.safe_dump(config, f, sort_keys=False)
+
+    # Define input and output paths
+    input_path = (
+        examples_dir
+        / "example_outputs"
+        / "example_raw_data_annotated.txt"
+    )
+
+    output_dir = tmp_path / "results"
+
+    # Simulate the command-line arguments
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "gordian-score",
+            "-i", str(input_path),
+            "-c", str(config_path),
+            "-o", str(output_dir),
+        ],
+    )
+
+    # Run the complete scoring workflow
+    main()
+
+    # Verify the generated output
+    output_path = (
+        output_dir
+        / "example_raw_data_annotated_gordian_scoring.txt"
+    )
+
+    assert output_path.is_file()
+
+    actual_scores = pd.read_csv(
+        output_path,
+        sep="\t",
+        index_col=0,
+    )
+
+    expected_scores = pd.read_csv(
+        examples_dir
+        / "example_outputs"
+        / "example_raw_data_annotated_gordian_scoring.txt",
+        sep="\t",
+        index_col=0,
+    )
+
+    pd.testing.assert_frame_equal(
+        actual_scores,
+        expected_scores,
+        check_dtype=False,
+    )
+
+    # Verify that run logs were generated
+    assert (output_dir / "logs").is_dir()
+    assert any(p.is_file() for p in (output_dir / "logs").iterdir())
