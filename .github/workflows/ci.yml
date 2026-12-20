@@ -31,7 +31,7 @@ jobs:
       - name: Install build and test tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install build "pytest>=8.0"
+          python -m pip install build "pytest>=8.0" "pytest-cov>=5.0"
 
       - name: Build wheel
         run: python -m build --wheel
@@ -46,7 +46,9 @@ jobs:
         run: |
           python -m pytest tests/ \
             -o pythonpath="" \
-            --import-mode=importlib -v
+            --import-mode=importlib -v \
+            --cov=gordian_scoring \
+            --cov-report=term-missing
 
   lint:
     name: Code quality
