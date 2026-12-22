@@ -1,0 +1,16 @@
+# Exclude everything by default
+**
+
+# Include files required to build the package
+!Dockerfile
+!pyproject.toml
+!README.md
+!LICENSE
+!MANIFEST.in
+!src/
+!src/**
+
+# Exclude generated Python files
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
