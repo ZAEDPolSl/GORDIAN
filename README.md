@@ -84,6 +84,14 @@ If the installation was successful, the command should display a list of availab
 
 Before running your first analysis, follow the instructions in the [Reference resources](#reference-resources) section.
 
+### Docker
+
+GORDIAN can also be run in a Docker container, without installing Python
+or its dependencies directly on the host system.
+
+For instructions on building the Docker image, configuring resources
+and running GORDIAN in a container, see the [Docker guide](docs/docker.md).
+
 ## Reference resources
 
 GORDIAN uses external reference resources for variant annotation and gene-level scoring. Due to their size, these files are not included in the Python package and need to be prepared separately before the first analysis.
