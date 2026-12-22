@@ -146,3 +146,29 @@ jobs:
           python -m pytest tests/ \
             -o pythonpath="" \
             --import-mode=importlib -v
+
+  docker:
+    name: Docker build and tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t gordian-scoring:ci .
+
+      - name: Verify CLI commands
+        run: |
+          docker run --rm gordian-scoring:ci gordian-score --help
+          docker run --rm gordian-scoring:ci gordian-annotate --help
+          docker run --rm gordian-scoring:ci gordian-validate --help
+          docker run --rm gordian-scoring:ci gordian-resources --help
+
+      - name: Run scoring integration test
+        run: |
+          docker run --rm \
+            --mount "type=bind,source=${{ github.workspace }},target=/workspace,readonly" \
+            --workdir /workspace \
+            gordian-scoring:ci \
+            sh -c 'python -m pip install "pytest>=8.0" && python -m pytest tests/test_scoring.py::test_gordian_score_cli_matches_expected_output -o pythonpath="" --import-mode=importlib -p no:cacheprovider -v'
