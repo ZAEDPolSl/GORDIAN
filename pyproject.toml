@@ -48,10 +48,10 @@ keywords = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Aleksandra795/GORDIAN"
-Repository = "https://github.com/Aleksandra795/GORDIAN"
-Documentation = "https://github.com/Aleksandra795/GORDIAN#readme"
-Issues = "https://github.com/Aleksandra795/GORDIAN/issues"
+Homepage = "https://github.com/ZAEDPolSl/GORDIAN"
+Repository = "https://github.com/ZAEDPolSl/GORDIAN"
+Documentation = "https://github.com/ZAEDPolSl/GORDIAN#readme"
+Issues = "https://github.com/ZAEDPolSl/GORDIAN/issues"
 
 [project.scripts]
 gordian-score = "gordian_scoring.cli.gordian_score:main"

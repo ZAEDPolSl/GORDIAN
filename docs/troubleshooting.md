@@ -288,7 +288,7 @@ python --version
 python -m pip show gordian-scoring
 ```
 
-Problems can be reported through [GitHub Issues](https://github.com/Aleksandra795/GORDIAN/issues).
+Problems can be reported through [GitHub Issues](https://github.com/ZAEDPolSl/GORDIAN/issues)..
 
 Do not include patient identifiers, confidential genomic data, credentials, or other sensitive information in public issue reports. Check the contents of configuration and log files before sharing them. Whenever possible, provide a synthetic example that reproduces the problem.
 
