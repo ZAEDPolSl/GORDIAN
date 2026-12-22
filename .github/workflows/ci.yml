@@ -1,0 +1,174 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install build and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build "pytest>=8.0" "pytest-cov>=5.0"
+
+      - name: Build wheel
+        run: python -m build --wheel
+
+      - name: Install GORDIAN
+        run: python -m pip install dist/*.whl
+
+      - name: Check dependencies
+        run: python -m pip check
+
+      - name: Run tests
+        run: |
+          python -m pytest tests/ \
+            -o pythonpath="" \
+            --import-mode=importlib -v \
+            --cov=gordian_scoring \
+            --cov-report=term-missing
+
+  lint:
+    name: Code quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install Ruff
+        run: python -m pip install ruff==0.17.8
+
+      - name: Run linting
+        run: python -m ruff check src/ tests/
+
+      - name: Check formatting
+        run: python -m ruff format src/ tests/ --check
+
+  build:
+    name: Build and verify distributions
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install packaging tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build twine
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Verify distributions
+        run: python -m twine check --strict dist/*
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: gordian-distributions
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
+
+  test-minimum:
+    name: Tests (minimum dependencies)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install build and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build "pytest>=8.0"
+
+      - name: Build wheel
+        run: python -m build --wheel
+
+      - name: Install GORDIAN with minimum dependencies
+        run: |
+          python -m pip install dist/*.whl \
+            "intervaltree==3.1.0" \
+            "numpy==1.26.0" \
+            "pandas==2.1.0" \
+            "pysam==0.23.3" \
+            "PyYAML==6.0.1" \
+            "scipy==1.11.1" \
+            "tqdm==4.66.0"
+
+      - name: Check dependencies
+        run: |
+          python -m pip check
+          python -m pip list
+
+      - name: Run tests
+        run: |
+          python -m pytest tests/ \
+            -o pythonpath="" \
+            --import-mode=importlib -v
+
+  docker:
+    name: Docker build and tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t gordian-scoring:ci .
+
+      - name: Verify CLI commands
+        run: |
+          docker run --rm gordian-scoring:ci gordian-score --help
+          docker run --rm gordian-scoring:ci gordian-annotate --help
+          docker run --rm gordian-scoring:ci gordian-validate --help
+          docker run --rm gordian-scoring:ci gordian-resources --help
+
+      - name: Run scoring integration test
+        run: |
+          docker run --rm \
+            --mount "type=bind,source=${{ github.workspace }},target=/workspace,readonly" \
+            --workdir /workspace \
+            gordian-scoring:ci \
+            sh -c 'python -m pip install "pytest>=8.0" && python -m pytest tests/test_scoring.py::test_gordian_score_cli_matches_expected_output -o pythonpath="" --import-mode=importlib -p no:cacheprovider -v'

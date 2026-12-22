@@ -1,0 +1,49 @@
+required_columns:
+  sample_id: "Sample"
+  gene_name: "Gene_name"
+  genotype: "GT"
+  allele_depth: "AD"
+  vep_impact: "VEP.Impact"
+  variant_id: "ID"
+  chromosome: "Chromosome"
+  position: "Start_Position"
+  ref_allele: "Reference_Allele"
+  alt_allele: "Allele"
+  cadd_score: "CADD"
+  snp_in_lcr: "SNP_in_LCR"
+  gnomad_af: "AF_nfe"
+  alpha_missense: "AlphaMissense_score"
+
+additional_columns:
+  custom_af: None
+  gene_func: "Func.refGene"
+  alt_index: "ALT_Index"
+
+vep_mapping:
+  MODIFIER: 0
+  LOW: 1
+  MODERATE: 2
+  HIGH: 3
+
+cadd_thresholds:
+  low: 20
+  high: 30
+  scores: [1, 2, 3]
+
+alpha_missense_other_variants:
+  am_other_weight: 0.34
+
+resources:
+  cadd_file: "/path/to/gordian-resources/cadd/whole_genome_SNVs.tsv.gz"
+  gnomad_dir: "/path/to/gordian-resources/gnomad"
+  lcr_tree_file: "/path/to/gordian-resources/lcr/repeatmasker_interval_trees.pkl"
+  ensembl_file: "/path/to/gordian-resources/ensembl/ensembl_genes_exons_stats_23-02-2025.txt"
+  alphamissense_file: "/path/to/gordian-resources/alphamissense/AlphaMissense_hg38.tsv.gz"
+
+options:
+  use_gene_length: true
+  discrete_genotype: false
+  remove_intronic: false
+  remove_pseudogenes: true
+  only_protein_coding: true
+  MAF_threshold: None

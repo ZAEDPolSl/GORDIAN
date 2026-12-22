@@ -1,0 +1,21 @@
+Chromosome	Start_Position	ID	Reference_Allele	Func.refGene	Gene_name	Variant_Classification	EnsemblID	Allele	Consequence	VEP.Impact	Sample	GT	AD	DP	GQ	gt_GT_alleles	Variant_Type	ALT_Index	CADD	CADD_raw	AlphaMissense_score	AlphaMissense_class	AF_nfe	AF_fin	SNP_in_LCR
+chr1	101011591	rsExample0001	G	exonic	GENE1	Missense_Mutation	ENSG00000111111	A	missense_variant	MODERATE	Sample1	0/1	18,12	30	99	G/A	SNP	1							False
+chr1	101011591	rsExample0001	G	exonic	GENE1	Missense_Mutation	ENSG00000111111	A	missense_variant	MODERATE	Sample2	0/0	31,0	31	99	G/G	SNP	1							False
+chr1	101011591	rsExample0001	G	exonic	GENE1	Missense_Mutation	ENSG00000111111	A	missense_variant	MODERATE	Sample3	./.	.	0	.	./.	SNP	1							False
+chr1	10135017	rsExample0002	C	exonic	GENE2	Missense_Mutation	ENSG00000222222	A	missense_variant	MODERATE	Sample1	1/2	10,4,7	21	80	A/T	SNP	1							False
+chr1	10135017	rsExample0002	C	exonic	GENE2	Missense_Mutation	ENSG00000222222	T	missense_variant	MODERATE	Sample1	1/2	10,4,7	21	80	A/T	SNP	2							False
+chr1	10135017	rsExample0002	C	exonic	GENE2	Missense_Mutation	ENSG00000222222	A	missense_variant	MODERATE	Sample2	1/2	12,8	20	70	A/T	SNP	1							False
+chr1	10135017	rsExample0002	C	exonic	GENE2	Missense_Mutation	ENSG00000222222	T	missense_variant	MODERATE	Sample2	1/2	12,8	20	70	A/T	SNP	2							False
+chr1	10135017	rsExample0002	C	exonic	GENE2	Missense_Mutation	ENSG00000222222	T	missense_variant	MODERATE	Sample3	0/2	16,0,5	21	85	C/T	SNP	.							False
+chr2	178528662	chr2:178528662:C:G	C	exonic	TTN	Missense_Mutation	ENSG00000155657	G	missense_variant	MODERATE	Sample1	0/1	167,177	344	99	C/G	SNP	1	17.68	2.202176	0.1733	likely_benign	4.40856e-05	0.0	False
+chr2	178528662	chr2:178528662:C:G	C	exonic	TTN	Missense_Mutation	ENSG00000155657	G	missense_variant	MODERATE	Sample2	0/0	34,0	34	99	C/C	SNP	1	17.68	2.202176	0.1733	likely_benign	4.40856e-05	0.0	False
+chr2	178531432	.	C	exonic	TTN	Silent	ENSG00000155657	T	synonymous_variant	LOW	Sample1	0/0	33,0	33	99	C/C	SNP	1	0.014	-1.166676			0.000155596	0.0	False
+chr2	178531432	.	C	exonic	TTN	Silent	ENSG00000155657	T	synonymous_variant	LOW	Sample2	0/1	22,11	33	99	C/T	SNP	1	0.014	-1.166676			0.000155596	0.0	False
+chrX	153296777	rsExample0003	A	exonic	GENEX	Nonsense_Mutation	ENSG00000333333	G	stop_gained	HIGH	Sample1	0|1	20,18	38	60	A/G	SNP	1							False
+chrX	153296777	rsExample0003	A	exonic	GENEX	Nonsense_Mutation	ENSG00000333333	G	stop_gained	HIGH	Sample2	0/.	19,0	19	40	A/.	SNP	1							False
+chrY	2787421	rsExampleY001	T	exonic	GENEY	Missense_Mutation	ENSG00000444444	C	missense_variant	MODERATE	Sample1	1	0,18	18	55	C	SNP	1							False
+chrY	2787421	rsExampleY001	T	exonic	GENEY	Missense_Mutation	ENSG00000444444	C	missense_variant	MODERATE	Sample2	0/0	21,0	21	99	T/T	SNP	1							False
+chr3	37050342	rsExample0004	A	exonic	.	Missense_Mutation	ENSG00000555555	G	missense_variant	MODERATE	Sample1	0/1	14,9	23	92	A/G	SNP	1							False
+chr3	37050342	rsExample0004	A	exonic	GENE3	Missense_Mutation	ENSG00000555555	G	missense_variant	.	Sample2	0/0	22,0	22	99	A/A	SNP	1							False
+chr4	55181320	rsExample0005	G	exonic	GENE4	Missense_Mutation	ENSG00000666666	T	missense_variant	MODERATE	Sample1	1/6	9,0,0,0,0,0,5	14	50	G/T	SNP	6							True
+chr4	55181320	rsExample0005	G	exonic	GENE4	Missense_Mutation	ENSG00000666666	T	missense_variant	MODERATE	Sample2	0/1	20,5	25	99	G/T	SNP	2							True
