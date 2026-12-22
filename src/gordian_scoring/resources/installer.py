@@ -345,6 +345,23 @@ class ResourceInstaller:
                     chromosomes=chromosomes,
                     keep_vcf_files=keep_vcf_files,
                 )
+            elif resource_name in ("lcr", "ensembl"):
+                spec = self.resource_spec(resource_name)
+                path = self.resource_path(resource_name)
+
+                self._ensure_downloaded_file(
+                    path=path,
+                    urls=[source_url] if source_url else spec.get("urls", []),
+                    checksum=spec["checksum"],
+                    checksum_type=spec.get("checksum_type", "sha256"),
+                    force=force,
+                    label=spec["name"],
+                )
+
+                if resource_name == "lcr":
+                    installed[resource_name] = self.prepare_lcr()
+                else:
+                    installed[resource_name] = self.prepare_ensembl()
             else:
                 raise NotImplementedError(f"Installation is not implemented for {resource_name}.")
         return installed

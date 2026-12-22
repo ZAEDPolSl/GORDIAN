@@ -2,6 +2,7 @@ import pickle
 from pathlib import Path
 
 import pysam
+import pytest
 import yaml
 
 from gordian_scoring.resources import installer as resource_installer
@@ -542,3 +543,67 @@ def test_prepare_ensembl_df_replaces_zero_and_missing_exon_lengths(tmp_path):
         result["exons_length_log"].to_numpy(),
         np.log10(expected_lengths),
     )
+
+
+def _test_installable_reference_manifest(tmp_path):
+    manifest = _test_manual_resource_manifest()
+    source_dir = tmp_path / "source"
+
+    for resource_name, writer in [
+        ("lcr", _write_lcr_fixture),
+        ("ensembl", _write_ensembl_fixture),
+    ]:
+        spec = manifest["resources"][resource_name]
+        source = source_dir / spec["filename"]
+        writer(source)
+
+        spec.update(
+            {
+                "checksum_type": "sha256",
+                "checksum": compute_checksum(source, "sha256"),
+                "urls": [source.as_uri()],
+                "install_available": True,
+            }
+        )
+
+    return manifest
+
+
+def test_install_lcr_and_ensembl_downloads_and_validates_resources(tmp_path):
+    manifest = _test_installable_reference_manifest(tmp_path)
+    dest = tmp_path / "resources"
+
+    installer = ResourceInstaller(dest, manifest=manifest)
+    installed = installer.install(["lcr", "ensembl"])
+    results = installer.check(["lcr", "ensembl"])
+
+    local_manifest = yaml.safe_load((dest / "manifest.yaml").read_text())
+
+    for resource_name in ["lcr", "ensembl"]:
+        spec = manifest["resources"][resource_name]
+        expected_path = dest / resource_name / spec["filename"]
+
+        assert installed[resource_name] == expected_path
+        assert expected_path.exists()
+        assert compute_checksum(expected_path, "sha256") == spec["checksum"]
+        assert results[resource_name]["ok"] is True
+
+        metadata = local_manifest["resources"][resource_name]
+        assert metadata["path"] == str(expected_path)
+        assert metadata["checksum"] == spec["checksum"]
+        assert metadata["checksum_type"] == "sha256"
+        assert metadata["version"] == spec["version"]
+
+
+@pytest.mark.parametrize("resource_name", ["lcr", "ensembl"])
+def test_install_reference_resource_rejects_invalid_checksum(tmp_path, resource_name):
+    manifest = _test_installable_reference_manifest(tmp_path)
+    manifest["resources"][resource_name]["checksum"] = "0" * 64
+
+    dest = tmp_path / "resources"
+    installer = ResourceInstaller(dest, manifest=manifest)
+
+    with pytest.raises(ValueError, match="failed checksum validation"):
+        installer.install([resource_name])
+
+    assert not (dest / "manifest.yaml").exists()

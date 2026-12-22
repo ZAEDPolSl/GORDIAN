@@ -6,9 +6,11 @@ resources:
     filename: "repeatmasker_interval_trees.pkl"
     checksum_type: "sha256"
     checksum: "cba6977c10948308a37f8db7d7a61b7112e557a546b1a7f8472079dfa4012adc"
-    install_available: false
-    manual_download_note: "Download manually from the project-provided cloud folder and place in <dest>/lcr/."
-    citation_note: "RepeatMasker-derived low-complexity region interval trees."
+    install_available: true
+    urls:
+      - "https://zenodo.org/records/25537032/files/repeatmasker_interval_trees.pkl?download=1"
+    license_note: "CC BY 4.0; see the Zenodo record for source data attribution and applicable terms."
+    citation_note: "RepeatMasker 4.1.6 and Dfam 3.8-derived low-complexity region interval trees. DOI: 10.5281/zenodo.25537032."
 
   ensembl:
     name: "Ensembl gene/exon statistics"
@@ -17,10 +19,12 @@ resources:
     filename: "ensembl_genes_exons_stats_23-02-2025.txt"
     checksum_type: "sha256"
     checksum: "f023cd84e71184a12eea9b3f3d3dbc5df401d0b7bff4b67b1f49058439241e92"
-    install_available: false
-    manual_download_note: "Download manually from the project-provided cloud folder and place in <dest>/ensembl/."
-    citation_note: "Precomputed Ensembl gene, exon, LCR, and entropy statistics."
-
+    install_available: true
+    urls:
+      - "https://zenodo.org/records/25537032/files/ensembl_genes_exons_stats_23-02-2025.txt?download=1"
+    license_note: "CC BY 4.0; see the Zenodo record for source data attribution and applicable terms."
+    citation_note: "Precomputed Ensembl gene, exon, LCR, and entropy statistics. DOI: 10.5281/zenodo.25537032."
+  
   gnomad:
     name: "gnomAD exomes allele frequencies"
     version: "v4.1"

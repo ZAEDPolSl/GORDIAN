@@ -28,17 +28,21 @@ By default, gnomAD source VCF files are removed after successful conversion and 
 
 ## Automatic installation
 
-CADD, AlphaMissense, and gnomAD can be downloaded and prepared using the `gordian-resources` command.
+All five reference resources can be downloaded and prepared
+using the `gordian-resources` command.
 
-### Install all automatically supported resources
+### Install all resources
 
 ```bash
-gordian-resources install --dest /path/to/gordian-resources --resources alphamissense cadd gnomad
+gordian-resources install --dest /path/to/gordian-resources --resources alphamissense cadd gnomad lcr ensembl
 ```
 
-Replace `/path/to/gordian-resources` with the directory where you want to store the reference files.
+Replace `/path/to/gordian-resources` with the directory where you
+want to store the reference files.
 
-The installer downloads the selected resources, verifies checksums when available, validates tabix indexes, and prepares files in the formats required by GORDIAN.
+The installer downloads the selected resources, verifies checksums
+when available, validates tabix indexes where required, and prepares
+files in the formats required by GORDIAN.
 
 ### Install individual resources
 
@@ -56,9 +60,17 @@ gordian-resources install --dest /path/to/gordian-resources --resources cadd
 gordian-resources install --dest /path/to/gordian-resources --resources gnomad
 ```
 
+```bash
+gordian-resources install --dest /path/to/gordian-resources --resources lcr
+```
+
+```bash
+gordian-resources install --dest /path/to/gordian-resources --resources ensembl
+```
+
 ### Select gnomAD chromosomes
 
-By default, gnomAD installation processes chromosomes 1–22.
+By default, gnomAD installation processes chromosomes 1–22 and X.
 
 To install resources for a single chromosome:
 
@@ -94,28 +106,27 @@ This option requires additional disk space.
 
 ## LCR and Ensembl resources
 
-The LCR and Ensembl files are provided separately by the GORDIAN project:
+The precomputed LCR and Ensembl reference files are distributed
+through Zenodo as a versioned dataset:
 
-| Resource | Download |
-| --- | --- |
-| LCR | [DOWNLOAD LINK] |
-| Ensembl | [DOWNLOAD LINK] |
+[GORDIAN: Precomputed genomic reference resources for GRCh38](https://doi.org/10.5281/zenodo.25537032)
 
-Place the downloaded files in the following directories:
+| Resource | Version | Source |
+| --- | --- | --- |
+| LCR | June 2025 | RepeatMasker 4.1.6, Dfam 3.8, GRCh38.p14 |
+| Ensembl | February 2025 | Ensembl release 113 (inferred from the retrieval date) |
 
-```text
-gordian-resources/
-├── lcr/
-│   └── repeatmasker_interval_trees.pkl
-└── ensembl/
-    └── ensembl_genes_exons_stats_23-02-2025.txt
-```
-
-The files can then be validated using:
+Both resources can be installed together:
 
 ```bash
-gordian-resources prepare --dest /path/to/gordian-resources --resources lcr ensembl
+gordian-resources install --dest /path/to/gordian-resources --resources lcr ensembl
 ```
+
+The installer verifies the SHA-256 checksums and validates the
+downloaded files before registering them as installed resources.
+
+The dataset is versioned independently of the GORDIAN software.
+Please cite the resource dataset when using these files.
 
 ## Manual installation
 
@@ -138,6 +149,12 @@ If automatic installation fails, the source files can be downloaded manually and
 - [gnomAD exomes v4.1 – chromosome 1 tabix index](https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/exomes/gnomad.exomes.v4.1.sites.chr1.vcf.bgz.tbi)
 
 For other chromosomes, replace `chr1` in the URLs and filenames with the required chromosome identifier, for example `chr2` or `chr22`.
+
+**LCR and Ensembl**
+
+- [LCR interval trees](https://zenodo.org/records/25537032/files/repeatmasker_interval_trees.pkl?download=1)
+- [Ensembl gene and exon statistics](https://zenodo.org/records/25537032/files/ensembl_genes_exons_stats_23-02-2025.txt?download=1)
+- [Dataset documentation and citation](https://doi.org/10.5281/zenodo.25537032)
 
 ### Organise the downloaded files
 

@@ -110,39 +110,44 @@ The supported annotation resources are based on the GRCh38 human reference genom
 
 ### 1. Download and prepare the resources
 
-GORDIAN provides a dedicated command for downloading and preparing external resources. CADD, AlphaMissense, and gnomAD can be installed automatically.
+GORDIAN provides a dedicated command for downloading and preparing
+external reference resources. All five resources can be installed
+automatically.
 
-First, choose a directory where the reference files will be stored. Make sure that the selected disk has sufficient free space.
+First, choose a directory where the reference files will be stored.
+Make sure that the selected disk has sufficient free space.
 
 Run:
 
 ```bash
-gordian-resources install --dest /path/to/gordian-resources --resources alphamissense cadd gnomad
+gordian-resources install --dest /path/to/gordian-resources --resources alphamissense cadd gnomad lcr ensembl
 ```
 
-Replace `/path/to/gordian-resources` with the location where you want to store the reference files.
+Replace `/path/to/gordian-resources` with the location where you want
+to store the reference files.
 
-**Storage requirements:** The reference files are large. The compressed CADD file alone requires approximately 81 GB of disk space. Additional space is needed for gnomAD files and their processing. Downloading and preparing all resources may take a considerable amount of time, depending on your internet connection and hardware.
+**Storage requirements:** The reference files are large. The
+compressed CADD file alone requires approximately 81 GB of disk
+space. Additional space is needed for gnomAD files and their
+processing. Downloading and preparing all resources may take a
+considerable amount of time, depending on your internet connection
+and hardware.
 
-By default, gnomAD resources are prepared for chromosomes 1–22. Individual resources or selected chromosomes can also be installed separately. See the [reference resources guide](docs/resources.md) for more details.
+By default, the gnomAD installer downloads resources for chromosomes
+1–22 and X. Individual resources or selected chromosomes can also
+be installed separately.
 
-The LCR and Ensembl files are provided separately by the GORDIAN project:
+If your input data already contain the required variant annotations,
+you may not need to download all annotation resources. The Ensembl
+resource is required for gene-level scoring.
 
-- LCR: [DOWNLOAD LINK]
-- Ensembl: [DOWNLOAD LINK]
+The precomputed LCR and Ensembl resources are available on
+[Zenodo](https://doi.org/10.5281/zenodo.25537032).
 
-Place the downloaded files in the corresponding subdirectories:
-
-```text
-gordian-resources/
-├── alphamissense/
-├── cadd/
-├── gnomad/
-├── lcr/
-│   └── repeatmasker_interval_trees.pkl
-└── ensembl/
-    └── ensembl_genes_exons_stats_23-02-2025.txt
-```
+If you already have the reference files, you can reuse them without
+downloading additional copies. See the
+[reference resources guide](docs/resources.md) for individual
+downloads and manual resource preparation.
 
 ### 2. Verify the resources
 

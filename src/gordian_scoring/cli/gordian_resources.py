@@ -3,8 +3,8 @@ import sys
 
 from gordian_scoring.resources.installer import ResourceInstaller, parse_chromosome_selection
 
-INSTALL_RESOURCE_CHOICES = ["alphamissense", "cadd", "gnomad"]
-RESOURCE_CHOICES = INSTALL_RESOURCE_CHOICES + ["lcr", "ensembl"]
+INSTALL_RESOURCE_CHOICES = ["alphamissense", "cadd", "gnomad", "lcr", "ensembl"]
+RESOURCE_CHOICES = INSTALL_RESOURCE_CHOICES.copy()
 
 
 def _print_check_results(results: dict):
