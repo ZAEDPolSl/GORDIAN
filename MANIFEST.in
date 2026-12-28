@@ -1,5 +1,7 @@
 include README.md
 include LICENSE
+include CITATION.cff
+include CHANGELOG.md
 
 recursive-include docs *.md *.png
 recursive-include examples *.md *.yaml *.txt

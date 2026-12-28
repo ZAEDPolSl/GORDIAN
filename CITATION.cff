@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use GORDIAN in your research, please cite this software."
+title: "GORDIAN"
+type: software
+version: "1.0.0"
+doi: "10.5281/zenodo.25725853"
+authors:
+  - family-names: "Suwalska"
+    given-names: "Aleksandra"
+    affiliation: "Silesian University of Technology"
+repository-code: "https://github.com/ZAEDPolSl/GORDIAN"
+license: MIT
+keywords:
+  - bioinformatics
+  - genomics
+  - genetic variation
+  - gene-level scoring
+  - rare variants
