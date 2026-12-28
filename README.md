@@ -8,7 +8,7 @@ GORDIAN is a computational method for the quantitative interpretation of genetic
 
 The resulting scores provide a numerical representation of genetic variation that can be used in downstream statistical analyses and machine learning.
 
-A detailed description of the GORDIAN methodology, its implementation, and validation is provided in [PUBLICATION REFERENCE]. If you use GORDIAN in your research, please cite this publication (see [Citation](#citation)).
+A manuscript describing the GORDIAN methodology, implementation and validation is in preparation. For citation information, see the [Citation](#citation) section.
 
 GORDIAN is distributed as a Python package (`gordian-scoring`) and can be run directly from the command line. No Python programming experience is required.
 
@@ -434,11 +434,16 @@ When comparing samples or cohorts, use consistent annotation resources, populati
 
 ## Citation
 
-If you use GORDIAN in your research, please cite the following publication:
+If you use GORDIAN in your research, please cite the software:
 
-[Full publication reference — to be added]
+Suwalska, A. GORDIAN (Version 1.0.0).
+https://doi.org/10.5281/zenodo.25725853
 
-**DOI:** [DOI — to be added]
+The accompanying manuscript will be linked here once publicly available.
+
+If you use the precomputed genomic reference resources provided by
+GORDIAN, please also cite the corresponding
+[Zenodo dataset](https://doi.org/10.5281/zenodo.25537032).
 
 ## License
 

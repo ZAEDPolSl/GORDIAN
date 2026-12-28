@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Aleksandra Suwalska" }]
 
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering :: Bio-Informatics",
   "Environment :: Console",
@@ -52,6 +52,8 @@ Homepage = "https://github.com/ZAEDPolSl/GORDIAN"
 Repository = "https://github.com/ZAEDPolSl/GORDIAN"
 Documentation = "https://github.com/ZAEDPolSl/GORDIAN#readme"
 Issues = "https://github.com/ZAEDPolSl/GORDIAN/issues"
+"Reference resources" = "https://doi.org/10.5281/zenodo.25537032"
+"Software archive" = "https://doi.org/10.5281/zenodo.25725853"
 
 [project.scripts]
 gordian-score = "gordian_scoring.cli.gordian_score:main"

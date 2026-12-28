@@ -286,7 +286,7 @@ By default, GORDIAN accounts for differences in gene length during gene-level sc
 
 Gene length is calculated based on exonic regions of a gene. The normalisation procedure is based on the distribution of gene lengths on a logarithmic scale.
 
-A detailed description of the normalisation procedure is provided in the GORDIAN publication (see [Citation](../README.md#citation)).
+Further methodological details will be available in the accompanying GORDIAN manuscript (see [Citation](../README.md#citation)).
 
 To disable gene length normalisation, set:
 
