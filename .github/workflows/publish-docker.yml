@@ -1,0 +1,59 @@
+name: Publish Docker image
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Push the Docker image to GHCR"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/zaedpolsl/gordian-scoring
+
+jobs:
+  docker:
+    if: github.repository == 'ZAEDPolSl/GORDIAN' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read package version
+        run: |
+          VERSION=$(python3 -c "import runpy; print(runpy.run_path('src/gordian_scoring/__init__.py')['__version__'])")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=$IMAGE_NAME:$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/ZAEDPolSl/GORDIAN" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE_TAG" .
+
+      - name: Test Docker image
+        run: |
+          docker run --rm "$IMAGE_TAG" gordian-score --help
+          docker run --rm "$IMAGE_TAG" gordian-annotate --help
+          docker run --rm "$IMAGE_TAG" gordian-validate --help
+          docker run --rm "$IMAGE_TAG" gordian-resources --help
+
+      - name: Log in to GHCR
+        if: inputs.publish
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Push Docker image
+        if: inputs.publish
+        run: docker push "$IMAGE_TAG"
